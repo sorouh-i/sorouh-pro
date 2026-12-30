@@ -1,0 +1,492 @@
+--- a/src/lib/design-tokens.ts
++++ b/src/lib/design-tokens.ts
+@@ -5,112 +5,79 @@
+  */
+ 
+ export const colors = {
+-  // Brand — Deep Teal (فينتك، ثقة، هدوء)
++  // Brand — SOROUH Green
+   brand: {
+-    50: "#effcf9",
+-    100: "#c9f7ee",
+-    200: "#97eede",
+-    300: "#5fdfc9",
+-    400: "#2fc9af",
+-    500: "#16b096",  // الأساسي
+-    600: "#0d8e79",
+-    700: "#0e7264",
+-    800: "#105c52",
+-    900: "#114d45",
+-    950: "#062e2a",
++    50: "#E9F7F0",
++    100: "#D4EFE2",
++    200: "#A9DFC5",
++    300: "#7ECEA8",
++    400: "#36A981",
++    500: "#087F5B",
++    600: "#076D4E",
++    700: "#075C43",
++    800: "#064B37",
++    900: "#043A2B",
++    950: "#02271D",
+   },
+-  // Neutral
+   neutral: {
+-    50: "#f8fafc",
+-    100: "#f1f5f9",
+-    200: "#e2e8f0",
+-    300: "#cbd5e1",
+-    400: "#94a3b8",
+-    500: "#64748b",
+-    600: "#475569",
+-    700: "#334155",
+-    800: "#1e293b",
+-    900: "#0f172a",
+-    950: "#020617",
++    50: "#F8FAFC", 100: "#F1F5F9", 200: "#E2E8F0", 300: "#CBD5E1",
++    400: "#94A3B8", 500: "#64748B", 600: "#475569", 700: "#334155",
++    800: "#1E293B", 900: "#0F172A", 950: "#0B1422",
+   },
+-  // Success
+   success: {
+-    50: "#ecfdf5",
+-    100: "#d1fae5",
+-    200: "#a7f3d0",
+-    300: "#6ee7b7",
+-    400: "#34d399",
+-    500: "#10b981",  // الأساسي
+-    600: "#059669",
+-    700: "#047857",
+-    800: "#065f46",
+-    900: "#064e3b",
++    50: "#F0FDF4", 100: "#DCFCE7", 200: "#BBF7D0", 300: "#86EFAC",
++    400: "#4ADE80", 500: "#16A34A", 600: "#15803D", 700: "#166534",
++    800: "#14532D", 900: "#052E16",
+   },
+-  // Danger
+   danger: {
+-    50: "#fef2f2",
+-    100: "#fee2e2",
+-    200: "#fecaca",
+-    300: "#fca5a5",
+-    400: "#f87171",
+-    500: "#ef4444",  // الأساسي
+-    600: "#dc2626",
+-    700: "#b91c1c",
+-    800: "#991b1b",
+-    900: "#7f1d1d",
++    50: "#FEF2F2", 100: "#FEE2E2", 200: "#FECACA", 300: "#FCA5A5",
++    400: "#F87171", 500: "#DC2626", 600: "#B91C1C", 700: "#991B1B",
++    800: "#7F1D1D", 900: "#450A0A",
+   },
+-  // Warning
+   warning: {
+-    50: "#fffbeb",
+-    100: "#fef3c7",
+-    200: "#fde68a",
+-    300: "#fcd34d",
+-    400: "#fbbf24",
+-    500: "#f59e0b",  // الأساسي
+-    600: "#d97706",
+-    700: "#b45309",
+-    800: "#92400e",
+-    900: "#78350f",
++    50: "#FFFBEB", 100: "#FEF3C7", 200: "#FDE68A", 300: "#FCD34D",
++    400: "#FBBF24", 500: "#D97706", 600: "#B45309", 700: "#92400E",
++    800: "#78350F", 900: "#451A03",
+   },
+-  // Info
+   info: {
+-    50: "#eff6ff",
+-    100: "#dbeafe",
+-    200: "#bfdbfe",
+-    300: "#93c5fd",
+-    400: "#60a5fa",
+-    500: "#3b82f6",
+-    600: "#2563eb",
+-    700: "#1d4ed8",
+-    800: "#1e40af",
+-    900: "#1e3a8a",
++    50: "#EFF6FF", 100: "#DBEAFE", 200: "#BFDBFE", 300: "#93C5FD",
++    400: "#60A5FA", 500: "#2563EB", 600: "#1D4ED8", 700: "#1E40AF",
++    800: "#1E3A8A", 900: "#172554",
+   },
+ } as const;
+ 
++/** Semantic roles remain independent from brand identity. */
+ export const semantic = {
+-  // Text
+-  "text-primary": colors.neutral[900],
+-  "text-secondary": colors.neutral[600],
+-  "text-muted": colors.neutral[400],
+-  "text-inverse": "#ffffff",
+-  "text-brand": colors.brand[600],
+-  "text-success": colors.success[700],
+-  "text-danger": colors.danger[700],
+-  "text-warning": colors.warning[700],
+-  // Backgrounds
+-  "bg-base": "#ffffff",
+-  "bg-subtle": colors.neutral[50],
+-  "bg-muted": colors.neutral[100],
+-  "bg-emphasis": colors.neutral[900],
+-  "bg-brand": colors.brand[600],
+-  "bg-success-soft": colors.success[50],
+-  "bg-danger-soft": colors.danger[50],
+-  "bg-warning-soft": colors.warning[50],
+-  // Borders
+-  "border-subtle": colors.neutral[200],
+-  "border-default": colors.neutral[300],
+-  "border-strong": colors.neutral[400],
+-  "border-focus": colors.brand[500],
++  brand: colors.brand[500],
++  brandHover: colors.brand[600],
++  brandActive: colors.brand[700],
++  brandSubtle: colors.brand[50],
++  success: colors.success[500],
++  successText: colors.success[700],
++  danger: colors.danger[500],
++  warning: colors.warning[500],
++  warningText: colors.warning[700],
++  info: colors.info[500],
++  light: {
++    background: "#F8FAFC", surface: "#FFFFFF", surfaceSubtle: "#F1F5F9",
++    text: "#0F172A", textMuted: "#64748B", border: "#E2E8F0",
++    borderStrong: "#CBD5E1", overlay: "rgb(15 23 42 / 0.48)",
++  },
++  dark: {
++    background: "#0B1422", surface: "#111F30", surfaceSubtle: "#17283B",
++    text: "#F1F5F9", textMuted: "#94A3B8", border: "#26384C",
++    borderStrong: "#3B5068", overlay: "rgb(2 8 23 / 0.72)",
++  },
++  states: {
++    hover: colors.brand[600], active: colors.brand[700], focus: colors.brand[500],
++    disabled: "#94A3B8", selectedLight: "#E9F7F0", selectedDark: "#173D34",
++    muted: "#64748B", subtle: "#F1F5F9", overlayLight: "rgb(15 23 42 / 0.48)",
++    overlayDark: "rgb(2 8 23 / 0.72)",
++  },
++  gradients: {
++    brand: "linear-gradient(135deg, #087F5B 0%, #075C43 100%)",
++    brandSoft: "linear-gradient(135deg, #E9F7F0 0%, #F8FAFC 100%)",
++  },
+ } as const;
+ 
+ export const spacing = {
+--- a/src/app/globals.css
++++ b/src/app/globals.css
+@@ -8,31 +8,77 @@
+    bg-brand-500, bg-brand-500/50, ring-brand-500/10 ...
+    ═══════════════════════════════════════════════════ */
+ :root {
+-  /* Brand — قيم Tailwind emerald الافتراضية = صفر تغيير بصري */
+-  --brand-50:  236 253 245;   /* #ecfdf5 */
+-  --brand-100: 209 250 229;   /* #d1fae5 */
+-  --brand-200: 167 243 208;   /* #a7f3d0 */
+-  --brand-300: 110 231 183;   /* #6ee7b7 */
+-  --brand-400: 52 211 153;    /* #34d399 */
+-  --brand-500: 16 185 129;    /* #10b981 */
+-  --brand-600: 5 150 105;     /* #059669 */
+-  --brand-700: 4 120 87;      /* #047857 */
+-  --brand-800: 6 95 70;       /* #065f46 */
+-  --brand-900: 6 78 59;       /* #064e3b */
+-
+-  /* Semantic */
+-  --success-500: #10b981;
+-  --danger-500: #ef4444;
+-  --warning-500: #f59e0b;
+-
+-  /* Surfaces */
+-  --surface: 248 250 252;
++  color-scheme: light;
++  /* SOROUH brand palette — RGB triplets keep Tailwind opacity modifiers working. */
++  --brand-50: 233 247 240;
++  --brand-100: 212 239 226;
++  --brand-200: 169 223 197;
++  --brand-300: 126 206 168;
++  --brand-400: 54 169 129;
++  --brand-500: 8 127 91;
++  --brand-600: 7 109 78;
++  --brand-700: 7 92 67;
++  --brand-800: 6 75 55;
++  --brand-900: 4 58 43;
++  --brand-950: 2 39 29;
++
++  /* Functional colors — never remap these to brand green. */
++  --success-500: #16A34A;
++  --danger-500: #DC2626;
++  --warning-500: #D97706;
++  --info-500: #2563EB;
++  --success-text: #166534;
++  --danger-text: #B91C1C;
++  --warning-text: #92400E;
++  --info-text: #1E40AF;
++
++  /* Light semantic surfaces and text. */
++  --app-bg: #F8FAFC;
++  --surface: 255 255 255;
++  --surface-subtle: #F1F5F9;
++  --surface-muted: #E2E8F0;
+   --text: 15 23 42;
+-
+-  /* Motion */
++  --text-muted: #64748B;
++  --border: #E2E8F0;
++  --border-strong: #CBD5E1;
++  --overlay: rgb(15 23 42 / 0.48);
++  --focus-ring: #087F5B;
++  --brand-hover: #076D4E;
++  --brand-active: #075C43;
++  --brand-selected: #E9F7F0;
++  --state-disabled: #94A3B8;
++  --shadow-color: 15 23 42;
++  --shadow-soft: 0 4px 20px rgb(15 23 42 / 0.05);
++  --gradient-brand: linear-gradient(135deg, #087F5B 0%, #075C43 100%);
++
+   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+   --duration-micro: 150ms;
+   --duration-transition: 250ms;
++}
++
++.dark {
++  color-scheme: dark;
++  --app-bg: #0B1422;
++  --surface: 17 31 48;
++  --surface-subtle: #17283B;
++  --surface-muted: #203247;
++  --text: 241 245 249;
++  --text-muted: #94A3B8;
++  --border: #26384C;
++  --border-strong: #3B5068;
++  --overlay: rgb(2 8 23 / 0.72);
++  --focus-ring: #36A981;
++  --success-text: #4ADE80;
++  --danger-text: #F87171;
++  --warning-text: #FBBF24;
++  --info-text: #60A5FA;
++  --brand-hover: #36A981;
++  --brand-active: #7ECEA8;
++  --brand-selected: #173D34;
++  --state-disabled: #64748B;
++  --shadow-color: 0 0 0;
++  --shadow-soft: 0 4px 20px rgb(0 0 0 / 0.24);
++  --gradient-brand: linear-gradient(135deg, #087F5B 0%, #064B37 100%);
+ }
+ 
+ /* ═══════════════════════════════════════════════════
+@@ -61,7 +107,7 @@
+ }
+ 
+ body {
+-  background-color: rgb(var(--surface));
++  background-color: var(--app-bg);
+   color: rgb(var(--text));
+   font-feature-settings: "ss01", "cv01";
+ }
+@@ -92,7 +138,7 @@
+    ACCESSIBILITY — Focus (WCAG 2.1 AA)
+    ═══════════════════════════════════════════════════ */
+ :focus-visible {
+-  outline: 2px solid rgb(var(--brand-500));
++  outline: 2px solid var(--focus-ring);
+   outline-offset: 2px;
+   border-radius: inherit;
+ }
+@@ -242,58 +288,27 @@
+ }
+ 
+ /* ═══════════════════════════════════════════════════
+-   DARK MODE OVERRIDES
++   DARK MODE COMPATIBILITY — neutral surfaces only; status colors remain semantic.
+    ═══════════════════════════════════════════════════ */
+-.dark body {
+-  background-color: #0f172a;
+-  color: #e2e8f0;
+-}
+-.dark .bg-white {
+-  background-color: #1e293b !important;
+-}
+-.dark .bg-slate-50 {
+-  background-color: #0f172a !important;
+-}
+-.dark .bg-slate-100 {
+-  background-color: #334155 !important;
+-}
+-.dark .border-slate-200 {
+-  border-color: #334155 !important;
+-}
+-.dark .border-slate-100 {
+-  border-color: #1e293b !important;
+-}
+-.dark .text-slate-900 {
+-  color: #f1f5f9 !important;
+-}
+-.dark .text-slate-700 {
+-  color: #cbd5e1 !important;
+-}
+-.dark .text-slate-600 {
+-  color: #94a3b8 !important;
+-}
+-.dark .text-slate-500 {
+-  color: #64748b !important;
+-}
+-.dark .hover\:bg-slate-50:hover {
+-  background-color: #334155 !important;
+-}
+-.dark .hover\:bg-slate-100:hover {
+-  background-color: #475569 !important;
+-}
+-.dark input,
+-.dark textarea,
+-.dark select {
+-  background-color: #334155 !important;
+-  border-color: #475569 !important;
+-  color: #f1f5f9 !important;
+-}
+-.dark .bg-gradient-to-l.from-emerald-50 {
+-  background: linear-gradient(to left, #064e3b, #1e293b) !important;
+-}
+-.dark .bg-gradient-to-b.from-slate-50.to-blue-50 {
+-  background: linear-gradient(to bottom, #0f172a, #1e293b) !important;
+-}
++.dark body { background-color: var(--app-bg); color: rgb(var(--text)); }
++.dark .bg-white { background-color: rgb(var(--surface)) !important; }
++.dark .bg-slate-50, .dark .bg-gray-50, .dark .bg-neutral-50 { background-color: var(--surface-subtle) !important; }
++.dark .bg-slate-100, .dark .bg-gray-100, .dark .bg-neutral-100 { background-color: var(--surface-muted) !important; }
++.dark .border-slate-50, .dark .border-slate-100, .dark .border-slate-200,
++.dark .border-gray-100, .dark .border-gray-200, .dark .border-neutral-100, .dark .border-neutral-200 { border-color: var(--border) !important; }
++.dark .text-slate-950, .dark .text-slate-900, .dark .text-gray-900, .dark .text-neutral-900 { color: #F1F5F9 !important; }
++.dark .text-slate-800, .dark .text-slate-700, .dark .text-gray-800, .dark .text-gray-700,
++.dark .text-neutral-800, .dark .text-neutral-700 { color: #CBD5E1 !important; }
++.dark .text-slate-600, .dark .text-gray-600, .dark .text-neutral-600 { color: #94A3B8 !important; }
++.dark .text-slate-500, .dark .text-gray-500, .dark .text-neutral-500 { color: #94A3B8 !important; }
++.dark .hover\:bg-slate-50:hover, .dark .hover\:bg-gray-50:hover { background-color: #203247 !important; }
++.dark .hover\:bg-slate-100:hover, .dark .hover\:bg-gray-100:hover { background-color: #26384C !important; }
++.dark input:not([type="checkbox"]):not([type="radio"]), .dark textarea, .dark select {
++  background-color: #17283B; border-color: var(--border-strong); color: #F1F5F9;
++}
++.dark input::placeholder, .dark textarea::placeholder { color: #94A3B8; }
++.dark .bg-gradient-to-l.from-emerald-50 { background: linear-gradient(to left, #073D30, #111F30) !important; }
++.dark .bg-gradient-to-b.from-slate-50.to-blue-50 { background: linear-gradient(to bottom, #0B1422, #111F30) !important; }
+ 
+ /* ═══════════════════════════════════════════════════
+    CONTACT FLOAT
+--- a/tailwind.config.ts
++++ b/tailwind.config.ts
+@@ -23,11 +23,16 @@
+           700: "rgb(var(--brand-700) / <alpha-value>)",
+           800: "rgb(var(--brand-800) / <alpha-value>)",
+           900: "rgb(var(--brand-900) / <alpha-value>)",
++          950: "rgb(var(--brand-950) / <alpha-value>)",
+         },
++        success: { DEFAULT: "#16A34A", 50: "#F0FDF4", 100: "#DCFCE7", 600: "#15803D", 700: "#166534" },
++        danger: { DEFAULT: "#DC2626", 50: "#FEF2F2", 100: "#FEE2E2", 600: "#B91C1C", 700: "#991B1B" },
++        warning: { DEFAULT: "#D97706", 50: "#FFFBEB", 100: "#FEF3C7", 600: "#B45309", 700: "#92400E" },
++        info: { DEFAULT: "#2563EB", 50: "#EFF6FF", 100: "#DBEAFE", 600: "#1D4ED8", 700: "#1E40AF" },
+         surface: {
+-          DEFAULT: "#ffffff",
+-          subtle: "#f8fafc",
+-          muted: "#f1f5f9",
++          DEFAULT: "rgb(var(--surface) / <alpha-value>)",
++          subtle: "var(--surface-subtle)",
++          muted: "var(--surface-muted)",
+         },
+       },
+       boxShadow: {
+--- a/src/lib/preferences-context.tsx
++++ b/src/lib/preferences-context.tsx
+@@ -82,7 +82,7 @@
+ };
+ 
+ // مطابق لـ --brand-500 في globals.css
+-const DEFAULT_ACCENT = "#10b981";
++const DEFAULT_ACCENT = "#087F5B";
+ 
+ const PreferencesContext = createContext<PreferencesValue | null>(null);
+ 
+--- a/src/app/layout.tsx
++++ b/src/app/layout.tsx
+@@ -54,7 +54,7 @@
+ };
+ 
+ export const viewport: Viewport = {
+-  themeColor: "#16b096",
++  themeColor: "#087F5B",
+   width: "device-width",
+   initialScale: 1,
+ };
+@@ -71,6 +71,9 @@
+       className={`${almarai.variable} ${inter.variable}`}
+       suppressHydrationWarning
+     >
++      <head>
++        <script dangerouslySetInnerHTML={{ __html: `try { var t = localStorage.getItem("theme") || "light"; var d = t === "dark" || (t === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches); document.documentElement.classList.toggle("dark", d); } catch (_) {}` }} />
++      </head>
+       <body className="antialiased bg-slate-50 text-slate-900">
+         <PreferencesProvider>
+           {children}
+--- a/src/app/(auth)/layout.tsx
++++ b/src/app/(auth)/layout.tsx
+@@ -20,14 +20,14 @@
+         @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap');
+ 
+         .invest-auth {
+-          --green: #079B75;
+-          --green-dark: #006B55;
+-          --green-deep: #004B40;
+-          --green-light: #E5F7F0;
+-          --green-pale: #F0FAF6;
+-          --text: #111827;
+-          --muted: #89919B;
+-          --border: #DCE2E1;
++          --green: #087F5B;
++          --green-dark: #075C43;
++          --green-deep: #043A2B;
++          --green-light: #E9F7F0;
++          --green-pale: #F4FAF6;
++          --text: #0F172A;
++          --muted: #64748B;
++          --border: #E2E8F0;
+ 
+           position: relative;
+           isolation: isolate;
+@@ -57,6 +57,32 @@
+           font-family: 'Cairo', Tahoma, Arial, sans-serif;
+           direction: rtl;
+         }
++
++        .dark .invest-auth {
++          --text: #F1F5F9;
++          --muted: #94A3B8;
++          --border: #26384C;
++          background:
++            radial-gradient(ellipse at 8% 12%, rgba(8,127,91,.18), transparent 35%),
++            radial-gradient(ellipse at 95% 85%, rgba(54,169,129,.12), transparent 34%),
++            #0B1422;
++          color: var(--text);
++        }
++        .dark .invest-auth .auth-card,
++        .dark .invest-auth .auth-panel,
++        .dark .invest-auth .auth-form-card {
++          background: #111F30;
++          border-color: #26384C;
++          color: #F1F5F9;
++        }
++        .dark .invest-auth input,
++        .dark .invest-auth select,
++        .dark .invest-auth textarea {
++          background: #17283B;
++          border-color: #3B5068;
++          color: #F1F5F9;
++        }
++        .dark .invest-auth input::placeholder { color: #94A3B8; }
+ 
+         .invest-auth *,
+         .invest-auth *::before,
+@@ -882,7 +908,7 @@
+         .eye-button:focus-visible,
+         .text-link:focus-visible,
+         .auth-switch a:focus-visible {
+-          outline: 3px solid rgba(7,155,117,.4);
++          outline: 3px solid rgba(8,127,91,.48);
+           outline-offset: 3px;
+         }
+ 
