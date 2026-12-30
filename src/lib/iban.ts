@@ -1,0 +1,15 @@
+export function normalizeIban(value: unknown): string {
+  return String(value || "").replace(/\s+/g, "").toUpperCase();
+}
+
+export function validateIban(value: unknown): boolean {
+  const iban = normalizeIban(value);
+  if (iban.length < 15 || iban.length > 34 || !/^[A-Z]{2}\d{2}[A-Z0-9]+$/.test(iban)) return false;
+  const rearranged = iban.slice(4) + iban.slice(0, 4);
+  let remainder = 0;
+  for (const char of rearranged) {
+    const digits = char >= "A" && char <= "Z" ? String(char.charCodeAt(0) - 55) : char;
+    for (const digit of digits) remainder = (remainder * 10 + Number(digit)) % 97;
+  }
+  return remainder === 1;
+}
