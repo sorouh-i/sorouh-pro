@@ -1,0 +1,194 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { AlertTriangle, CreditCard, Loader2, Plus, RefreshCw, ShieldCheck, Star, Archive, Power } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import PaymentCatalogManager from "@/components/app/PaymentCatalogManager";
+import BankDirectoryManager from "@/components/app/BankDirectoryManager";
+
+type BankAccount = {
+  id: string;
+  bankName?: string;
+  accountHolder?: string;
+  iban?: string;
+  bankDirectoryId?: string;
+  bankCountryCode?: string;
+  swiftCode?: string;
+  currency: string;
+  isDefault: boolean;
+  isActive: boolean;
+  createdAt?: string;
+  accountType?: "bank" | "platform";
+  platformName?: string;
+  platformAccount?: string;
+  walletAddress?: string;
+  network?: string;
+  logoUrl?: string;
+  min?: number;
+  max?: number;
+  decimals?: number;
+  usdRate?: number;
+  archivedAt?: string;
+  issues?: string[];
+};
+
+const currencies = ["SAR", "AED", "KWD", "QAR", "BHD", "OMR"];
+const emptyForm = { accountType: "bank", bankName: "", accountHolder: "", iban: "", swiftCode: "", currency: "SAR", isDefault: false, bankDirectoryId: "", bankCountryCode: "SA", platformName: "", platformAccount: "", network: "", min: 1, max: 100000, decimals: 6, usdRate: 1, logoUrl: "" };
+type DirectoryBank = { id: string; countryCode: string; name: string; supportedCurrencies: string[]; logoUrl?: string };
+
+export default function CompanyBankAccountsPage() {
+  const [accounts, setAccounts] = useState<BankAccount[]>([]);
+  const [directoryBanks, setDirectoryBanks] = useState<DirectoryBank[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState(emptyForm);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch("/api/company-bank-accounts", { cache: "no-store" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "تعذر تحميل الحسابات البنكية");
+      setAccounts(Array.isArray(data.managementAccounts) ? data.managementAccounts : (data.accounts || []));
+      const directoryResponse = await fetch("/api/bank-directory", { cache: "no-store" });
+      const directoryData = await directoryResponse.json().catch(() => ({}));
+      setDirectoryBanks(directoryResponse.ok && Array.isArray(directoryData.banks) ? directoryData.banks : []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "تعذر الاتصال بالخادم");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  async function saveAccount(event: React.FormEvent) {
+    event.preventDefault();
+    setSaving(true); setError(""); setNotice("");
+    try {
+      const response = await fetch(editingId ? `/api/company-bank-accounts/${encodeURIComponent(editingId)}` : "/api/company-bank-accounts", {
+        method: editingId ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "فشلت إضافة الحساب");
+      setForm(emptyForm); setEditingId(null); setFormOpen(false); setNotice(editingId ? "تم تحديث بيانات الحساب البنكي" : "تمت إضافة الحساب البنكي بنجاح");
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "فشلت إضافة الحساب");
+    } finally { setSaving(false); }
+  }
+
+  async function updateAccount(account: BankAccount, changes: Record<string, unknown>) {
+    setError(""); setNotice("");
+    try {
+      const response = await fetch(`/api/company-bank-accounts/${encodeURIComponent(account.id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(changes),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "تعذر تحديث الحساب");
+      setNotice("تم تحديث الحساب البنكي");
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "تعذر تحديث الحساب");
+    }
+  }
+
+  async function archiveAccount(account: BankAccount) {
+    if (!confirm(`أرشفة وجهة ${account.platformName || account.bankName || account.id}؟ ستبقى محفوظة للرجوع إلى الطلبات التاريخية.`)) return;
+    setError(""); setNotice("");
+    try {
+      const response = await fetch(`/api/company-bank-accounts/${encodeURIComponent(account.id)}`, { method: "DELETE" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "تعذرت أرشفة الحساب");
+      setNotice("تمت أرشفة الحساب مع الاحتفاظ بسجله");
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "تعذرت أرشفة الحساب");
+    }
+  }
+
+  const activeCount = accounts.filter((account) => account.isActive !== false).length;
+  const invalidCount = accounts.filter((account) => account.isActive !== false && (account.issues || []).length > 0).length;
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2"><CreditCard className="h-6 w-6 text-blue-600" /><h1 className="text-2xl font-bold text-slate-900 dark:text-white">الحسابات البنكية للشركة</h1></div>
+          <p className="mt-1 text-sm text-slate-500">إدارة وجهات الإيداع التي تظهر للمستثمرين، مع الاحتفاظ بالحسابات المؤرشفة وسجلها.</p>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => void load()} disabled={loading}><RefreshCw className="h-4 w-4" /> تحديث</Button>
+          <Button onClick={() => { setEditingId(null); setForm(emptyForm); setFormOpen((value) => !value); }}><Plus className="h-4 w-4" /> إضافة حساب</Button>
+        </div>
+      </div>
+
+      {(error || notice) && <div className={`rounded-xl border px-4 py-3 text-sm ${error ? "border-red-200 bg-red-50 text-red-800" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}>{error || notice}</div>}
+
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">إجمالي الحسابات</p><p className="mt-1 text-2xl font-bold">{accounts.length}</p></div>
+        <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">الحسابات النشطة</p><p className="mt-1 text-2xl font-bold text-emerald-700">{activeCount}</p></div>
+        <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">تحتاج إلى تصحيح</p><p className="mt-1 text-2xl font-bold text-amber-700">{invalidCount}</p></div>
+      </div>
+
+      {formOpen && <form onSubmit={saveAccount} className="rounded-2xl border border-blue-200 bg-white p-5 shadow-sm">
+        <h2 className="mb-4 font-bold">{editingId ? "تعديل بيانات وجهة الإيداع" : "إضافة وجهة إيداع"}</h2>
+        {!editingId && <label className="mb-3 block space-y-1 text-sm"><span>نوع الوجهة</span><select value={form.accountType} onChange={(e) => setForm({ ...form, accountType: e.target.value })} className="w-full rounded-lg border px-3 py-2"><option value="bank">حساب بنكي</option><option value="platform">منصة / محفظة رقمية</option></select></label>}
+        {form.accountType === "platform" ? <div className="grid gap-4 sm:grid-cols-2">
+          <label className="space-y-1 text-sm"><span>اسم المنصة *</span><input required value={form.platformName} onChange={(e) => setForm({ ...form, platformName: e.target.value })} className="w-full rounded-lg border px-3 py-2" /></label>
+          <label className="space-y-1 text-sm"><span>عنوان الاستقبال / المحفظة *</span><input required dir="ltr" value={form.platformAccount} onChange={(e) => setForm({ ...form, platformAccount: e.target.value })} className="w-full rounded-lg border px-3 py-2 font-mono" /></label>
+          <label className="space-y-1 text-sm"><span>الشبكة *</span><input required value={form.network} onChange={(e) => setForm({ ...form, network: e.target.value })} className="w-full rounded-lg border px-3 py-2" /></label>
+          <label className="space-y-1 text-sm"><span>العملة *</span><select value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value })} className="w-full rounded-lg border px-3 py-2"><option>USDT</option><option>BTC</option><option>ETH</option></select></label>
+          <label className="space-y-1 text-sm"><span>الحد الأدنى</span><input type="number" min="0.00000001" step="any" value={form.min} onChange={(e) => setForm({ ...form, min: Number(e.target.value) })} className="w-full rounded-lg border px-3 py-2" /></label>
+          <label className="space-y-1 text-sm"><span>الحد الأقصى</span><input type="number" min="0.00000001" step="any" value={form.max} onChange={(e) => setForm({ ...form, max: Number(e.target.value) })} className="w-full rounded-lg border px-3 py-2" /></label>
+          <label className="space-y-1 text-sm"><span>دقة العملة</span><input type="number" min="0" max="12" value={form.decimals} onChange={(e) => setForm({ ...form, decimals: Number(e.target.value) })} className="w-full rounded-lg border px-3 py-2" /></label>
+          <label className="space-y-1 text-sm"><span>سعر العملة مقابل الدولار</span><input type="number" min="0.00000001" step="any" value={form.usdRate} onChange={(e) => setForm({ ...form, usdRate: Number(e.target.value) })} className="w-full rounded-lg border px-3 py-2" /></label>
+          <label className="space-y-1 text-sm sm:col-span-2"><span>رابط الشعار HTTPS</span><input dir="ltr" value={form.logoUrl} onChange={(e) => setForm({ ...form, logoUrl: e.target.value })} className="w-full rounded-lg border px-3 py-2" /></label>
+        </div> : <div className="grid gap-4 sm:grid-cols-2">
+          <label className="space-y-1 text-sm sm:col-span-2"><span>اختيار البنك من الدليل</span><select value={form.bankDirectoryId} onChange={(e) => { const bank = directoryBanks.find((item) => item.id === e.target.value); setForm({ ...form, bankDirectoryId: bank?.id || "", bankCountryCode: bank?.countryCode || "", bankName: bank?.name || form.bankName, currency: bank?.supportedCurrencies?.[0] || form.currency, logoUrl: bank?.logoUrl || form.logoUrl }); }} className="w-full rounded-lg border px-3 py-2"><option value="">— إدخال يدوي / بنك غير مدرج —</option>{directoryBanks.filter((bank) => bank.supportedCurrencies?.length).map((bank) => <option key={bank.id} value={bank.id}>{bank.name} · {bank.countryCode}</option>)}</select></label>
+          <label className="space-y-1 text-sm"><span>اسم البنك *</span><input required maxLength={120} value={form.bankName} onChange={(e) => setForm({ ...form, bankName: e.target.value })} className="w-full rounded-lg border px-3 py-2" /></label>
+          <label className="space-y-1 text-sm"><span>اسم صاحب الحساب *</span><input required maxLength={120} value={form.accountHolder} onChange={(e) => setForm({ ...form, accountHolder: e.target.value })} className="w-full rounded-lg border px-3 py-2" /></label>
+          <label className="space-y-1 text-sm sm:col-span-2"><span>IBAN *</span><input required maxLength={34} dir="ltr" value={form.iban} onChange={(e) => setForm({ ...form, iban: e.target.value.toUpperCase() })} className="w-full rounded-lg border px-3 py-2 font-mono" /></label>
+          <label className="space-y-1 text-sm"><span>SWIFT (اختياري)</span><input maxLength={11} dir="ltr" value={form.swiftCode} onChange={(e) => setForm({ ...form, swiftCode: e.target.value.toUpperCase() })} className="w-full rounded-lg border px-3 py-2 font-mono" /></label>
+          <label className="space-y-1 text-sm"><span>العملة *</span><select value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value })} className="w-full rounded-lg border bg-white px-3 py-2">{(form.bankDirectoryId ? (directoryBanks.find((bank) => bank.id === form.bankDirectoryId)?.supportedCurrencies || []) : currencies).map((currency) => <option key={currency}>{currency}</option>)}</select>{form.bankDirectoryId && <span className="block text-xs text-slate-500">العملات المعروضة هي العملات التي اعتمدها المدير لهذا البنك في دليل البنوك.</span>}</label>
+        </div>}
+        {form.accountType === "bank" && <label className="mt-4 flex items-center gap-2 text-sm"><input type="checkbox" checked={form.isDefault} onChange={(e) => setForm({ ...form, isDefault: e.target.checked })} /> اجعل هذا الحساب الافتراضي</label>}
+        <div className="mt-5 flex justify-end gap-2"><Button type="button" variant="outline" onClick={() => { setFormOpen(false); setEditingId(null); }} disabled={saving}>إلغاء</Button><Button type="submit" disabled={saving}>{saving ? <><Loader2 className="h-4 w-4 animate-spin" /> جارٍ الحفظ</> : editingId ? "حفظ التعديلات" : "حفظ الحساب"}</Button></div>
+      </form>}
+
+      {loading ? <div className="flex h-40 items-center justify-center text-slate-500"><Loader2 className="ml-2 h-5 w-5 animate-spin" /> جارٍ تحميل الحسابات</div> : accounts.length === 0 ? <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center text-slate-500">لا توجد حسابات بنكية مسجلة بعد.</div> : <div className="grid gap-4 lg:grid-cols-2">
+        {accounts.map((account) => {
+          const invalid = (account.issues || []).length > 0;
+          return <article key={account.id} className={`rounded-2xl border bg-white p-5 shadow-sm ${account.isActive === false ? "border-slate-200 opacity-75" : invalid ? "border-amber-300" : "border-slate-200"}`}>
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-700"><CreditCard className="h-5 w-5" /></div><div><h3 className="font-bold text-slate-900">{account.accountType === "platform" ? account.platformName : (account.bankName || "حساب بدون اسم")}</h3><p className="text-xs text-slate-500">{account.currency || "عملة غير محددة"} · {account.accountType === "platform" ? (account.network || "منصة") : (account.accountHolder || "صاحب الحساب غير محدد")}</p></div></div>
+              <div className="flex flex-wrap justify-end gap-1">{account.isDefault && <span className="rounded-full bg-blue-50 px-2 py-1 text-xs text-blue-700"><Star className="ml-1 inline h-3 w-3" /> افتراضي</span>}{account.isActive === false ? <span className="rounded-full bg-slate-100 px-2 py-1 text-xs text-slate-600">مؤرشف/معطل</span> : <span className="rounded-full bg-emerald-50 px-2 py-1 text-xs text-emerald-700">نشط</span>}</div>
+            </div>
+            {account.logoUrl && <img src={account.logoUrl} alt={`شعار ${account.platformName || account.bankName}`} className="mt-3 h-8 max-w-24 object-contain" />}
+            <p dir="ltr" className="mt-4 break-all rounded-lg bg-slate-50 px-3 py-2 text-left font-mono text-sm text-slate-700">{account.accountType === "platform" ? (account.walletAddress || account.platformAccount || "—") : (account.iban || "—")}</p>
+            {account.swiftCode && <p className="mt-2 text-xs text-slate-500">SWIFT: <span dir="ltr" className="font-mono">{account.swiftCode}</span></p>}
+            {invalid && account.isActive !== false && <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800"><p className="mb-1 flex items-center gap-1 font-bold"><AlertTriangle className="h-4 w-4" /> لن يظهر هذا الحساب للمستثمرين حتى تصحيح البيانات</p><ul className="list-inside list-disc">{account.issues?.map((issue) => <li key={issue}>{issue}</li>)}</ul></div>}
+            {!invalid && account.isActive !== false && <p className="mt-3 flex items-center gap-1 text-xs text-emerald-700"><ShieldCheck className="h-4 w-4" /> اجتاز فحوصات الحقول الأساسية</p>}
+            <div className="mt-4 flex flex-wrap gap-2 border-t pt-4">
+              {account.isActive !== false && <Button size="sm" variant="outline" onClick={() => { setEditingId(account.id); setForm(account.accountType === "platform" ? { ...emptyForm, accountType: "platform", platformName: account.platformName || "", platformAccount: account.platformAccount || account.walletAddress || "", network: account.network || "", currency: account.currency || "USDT", min: account.min || 1, max: account.max || 100000, decimals: account.decimals ?? 6, usdRate: account.usdRate || 1, logoUrl: account.logoUrl || "" } : { ...emptyForm, accountType: "bank", bankName: account.bankName || "", accountHolder: account.accountHolder || "", iban: account.iban || "", swiftCode: account.swiftCode || "", currency: account.currency || "SAR", isDefault: !!account.isDefault, bankDirectoryId: account.bankDirectoryId || "", bankCountryCode: account.iban?.replace(/\s+/g, "").slice(0, 2).toUpperCase() || account.bankCountryCode || "SA", logoUrl: account.logoUrl || "" }); setFormOpen(true); window.scrollTo({ top: 0, behavior: "smooth" }); }}>تعديل البيانات</Button>}
+              {account.isActive !== false && !account.isDefault && <Button size="sm" variant="outline" onClick={() => void updateAccount(account, { isDefault: true })}>تعيين افتراضي</Button>}
+              {account.isActive === false && <Button size="sm" variant="outline" onClick={() => void updateAccount(account, { isActive: true })}><Power className="h-3.5 w-3.5" /> إعادة تفعيل</Button>}
+              {account.isActive !== false && <Button size="sm" variant="outline" onClick={() => void updateAccount(account, { isActive: false })}><Power className="h-3.5 w-3.5" /> تعطيل</Button>}
+              {account.isActive !== false && <Button size="sm" variant="danger" onClick={() => void archiveAccount(account)}><Archive className="h-3.5 w-3.5" /> أرشفة</Button>}
+            </div>
+          </article>;
+        })}
+      </div>}
+      <div className="space-y-6 border-t border-slate-200 pt-6"><BankDirectoryManager /><PaymentCatalogManager /></div>
+    </div>
+  );
+}

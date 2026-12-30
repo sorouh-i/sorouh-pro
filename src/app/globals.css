@@ -1,0 +1,1449 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ═══════════════════════════════════════════════════════════════════
+   1) DESIGN TOKENS — المصدر الوحيد للحقيقة البصرية
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  /* SOROUH brand palette (teal-green) */
+  --brand-50:  240 248 246;
+  --brand-100: 216 237 232;
+  --brand-200: 162 212 201;
+  --brand-300: 11 143 112;
+  --brand-400: 9 123 96;
+  --brand-500: 9 111 87;
+  --brand-600: 7 96 75;
+  --brand-700: 6 81 64;
+  --brand-800: 5 66 52;
+  --brand-900: 4 52 40;
+  --brand-950: 3 37 29;
+
+  /* Neutral scale — shared by TypeScript tokens and Tailwind aliases. */
+  --neutral-50: 248 250 252;
+  --neutral-100: 241 245 249;
+  --neutral-200: 226 232 240;
+  --neutral-300: 203 213 225;
+  --neutral-400: 148 163 184;
+  --neutral-500: 100 116 139;
+  --neutral-600: 71 85 105;
+  --neutral-700: 51 65 85;
+  --neutral-800: 30 41 59;
+  --neutral-900: 15 23 42;
+  --neutral-950: 2 6 23;
+
+  /* Derived brand gradients */
+  --brand-cta-from:  9 111 87;
+  --brand-cta-to:    7 96 75;
+  --brand-hero-from: 3 37 29;
+  --brand-hero-via:  4 52 40;
+  --brand-hero-to:   6 81 64;
+  --on-brand:        255 255 255;
+
+  /* Surfaces — LIGHT */
+  --surface:        245 245 245;   /* #F5F5F5 */
+  --surface-subtle: 250 250 250;   /* #FAFAFA */
+  --surface-muted:  241 243 245;   /* #F1F3F5 */
+  --panel:          255 255 255;   /* #FFFFFF */
+  --panel-raised:   255 255 255;
+
+  /* Ink & Line — LIGHT */
+  --text:           30 35 41;      /* #1E2329 */
+  --text-secondary: 102 112 128;   /* #667080 */
+  --text-tertiary:  95 107 122;    /* #5F6B7A — AA on light surfaces */
+  --muted:          102 112 128;
+  --border:         231 233 236;   /* #E7E9EC */
+  --border-default: 215 220 226;
+  --border-strong:  174 184 196;
+
+  /* Semantic scales — hue and meaning stay stable; foreground shades meet AA. */
+  --success: 21 128 61;
+  --success-50: 236 253 245;
+  --success-100: 209 250 229;
+  --success-200: 167 243 208;
+  --success-300: 110 231 183;
+  --success-400: 52 211 153;
+  --success-600: 21 128 61;
+  --success-700: 22 101 52;
+  --success-800: 20 83 45;
+  --success-900: 5 46 22;
+  --danger: 185 28 28;
+  --danger-50: 254 242 242;
+  --danger-100: 254 226 226;
+  --danger-200: 254 202 202;
+  --danger-300: 252 165 165;
+  --danger-400: 248 113 113;
+  --danger-600: 185 28 28;
+  --danger-700: 153 27 27;
+  --danger-800: 127 29 29;
+  --danger-900: 69 10 10;
+  --warning: 180 83 9;
+  --warning-50: 255 251 235;
+  --warning-100: 254 243 199;
+  --warning-200: 253 230 138;
+  --warning-300: 252 211 77;
+  --warning-400: 251 191 36;
+  --warning-600: 180 83 9;
+  --warning-700: 146 64 14;
+  --warning-800: 120 53 15;
+  --warning-900: 69 26 3;
+  --info: 29 78 216;
+  --info-50: 239 246 255;
+  --info-100: 219 234 254;
+  --info-200: 191 219 254;
+  --info-300: 147 197 253;
+  --info-400: 96 165 250;
+  --info-600: 29 78 216;
+  --info-700: 30 64 175;
+  --info-800: 30 58 138;
+  --info-900: 23 37 84;
+
+  /* Category accents are intentionally distinct for navigation/icon identification. */
+  --category-blue: 37 99 235;
+  --category-purple: 175 82 222;
+  --category-red: 255 59 48;
+  --category-green: 52 199 89;
+  --category-orange: 255 149 0;
+  --category-cyan: 90 200 250;
+  --category-indigo: 88 86 214;
+  --category-pink: 255 45 85;
+  --category-neutral: 142 142 147;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-micro: 150ms;
+  --duration-transition: 250ms;
+
+  color-scheme: light;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   2) DARK THEME — تبديل واحد لكل القيم
+   ═══════════════════════════════════════════════════════════════════ */
+html.dark {
+  color-scheme: dark;
+
+  --surface:        11 20 34;      /* #0B1422 */
+  --surface-subtle: 17 31 48;      /* #111F30 */
+  --surface-muted:  25 43 64;      /* #192B40 */
+  --panel:          17 31 48;      /* #111F30 */
+  --panel-raised:   22 40 61;      /* #16283D */
+
+  --text:           241 245 249;   /* #F1F5F9 */
+  --text-secondary: 203 213 225;   /* #CBD5E1 */
+  --text-tertiary:  148 163 184;   /* #94A3B8 */
+  --muted:          148 163 184;
+  --border:         41 59 85;      /* #293B55 */
+  --border-default: 58 77 103;
+  --border-strong:  91 111 139;
+
+  /* Bright semantic foreground shades maintain contrast on dark surfaces. */
+  --success: 74 222 128;
+  --danger: 248 113 113;
+  --warning: 251 191 36;
+  --info: 96 165 250;
+
+  /* Soft semantic backgrounds are darkened; status hues stay recognizable. */
+  --success-50: 6 46 31;
+  --success-100: 7 65 42;
+  --danger-50: 69 10 10;
+  --danger-100: 88 16 16;
+  --warning-50: 69 39 5;
+  --warning-100: 92 51 7;
+  --info-50: 15 39 83;
+  --info-100: 22 53 109;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   3) BASE — Typography & Body
+   ═══════════════════════════════════════════════════════════════════ */
+html[lang="en"] {
+  font-family: var(--font-latin), var(--font-arabic), system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+html[lang="ar"] {
+  font-family: var(--font-arabic), var(--font-latin), "Cairo", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+html {
+  font-family: var(--font-arabic), var(--font-latin), "Cairo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+body {
+  background-color: rgb(var(--surface));
+  color: rgb(var(--text));
+  font-feature-settings: "ss01", "cv01";
+  transition: background-color var(--duration-transition) var(--ease-out),
+              color var(--duration-transition) var(--ease-out);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   4) USER PREFERENCES
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-text-size="small"]  { font-size: 14px !important; }
+html[data-text-size="medium"] { font-size: 17px !important; }
+html[data-text-size="large"]  { font-size: 20px !important; }
+
+html[data-animations="off"] *,
+html[data-animations="off"] *::before,
+html[data-animations="off"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   5) ACCESSIBILITY
+   ═══════════════════════════════════════════════════════════════════ */
+:focus-visible {
+  outline: 2px solid rgb(var(--brand-500));
+  outline-offset: 2px;
+  border-radius: inherit;
+}
+:focus:not(:focus-visible) { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   6) UTILITIES
+   ═══════════════════════════════════════════════════════════════════ */
+.tabular-nums { font-variant-numeric: tabular-nums; }
+
+.table-standard { @apply w-full text-sm text-right; }
+.table-standard thead {
+  @apply bg-slate-50 text-slate-600 border-b border-slate-200
+         dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700;
+}
+.table-standard th { @apply px-4 py-3 font-medium whitespace-nowrap; }
+.table-standard td {
+  @apply px-4 py-3 border-b border-slate-100 whitespace-nowrap align-middle dark:border-slate-700;
+}
+.table-standard tbody tr {
+  @apply hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   7) COMPONENT PRIMITIVES
+   ═══════════════════════════════════════════════════════════════════ */
+@layer components {
+  .card {
+    @apply rounded-2xl border shadow-sm;
+    background-color: rgb(var(--panel));
+    border-color: rgb(var(--border));
+    color: rgb(var(--text));
+  }
+  .card-padded { @apply card p-6; }
+  .card-header {
+    @apply flex items-center justify-between border-b px-6 py-4;
+    border-color: rgb(var(--border));
+  }
+  .card-body { @apply p-6; }
+
+  .label-field {
+    @apply mb-2 flex items-center gap-1 text-sm font-medium;
+    color: rgb(var(--text-secondary));
+  }
+  .field {
+    @apply w-full rounded-xl border px-3 py-2.5 text-sm transition-colors focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10;
+    background-color: rgb(var(--panel));
+    color: rgb(var(--text));
+    border-color: rgb(var(--border));
+  }
+  .field::placeholder { color: rgb(var(--text-tertiary)); }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium
+           bg-brand-600 text-white shadow-sm transition-colors
+           hover:bg-brand-700 focus-visible:outline-brand-500
+           disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium
+           shadow-sm transition-colors
+           hover:bg-surface-muted focus-visible:outline-brand-500
+           disabled:cursor-not-allowed disabled:opacity-50;
+    background-color: rgb(var(--panel));
+    color: rgb(var(--text-secondary));
+    border-color: rgb(var(--border));
+  }
+  .badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium; }
+  .badge-success { @apply badge bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400; }
+  .badge-danger  { @apply badge bg-red-50    text-red-700    dark:bg-red-900/30    dark:text-red-400;    }
+  .badge-warning { @apply badge bg-amber-50  text-amber-700  dark:bg-amber-900/30  dark:text-amber-400;  }
+  .badge-neutral { @apply badge bg-slate-100 text-slate-700  dark:bg-slate-700     dark:text-slate-300;  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   8) PRINT
+   ═══════════════════════════════════════════════════════════════════ */
+@media print {
+  .no-print { display: none !important; }
+  body { background: white !important; color: #0f172a !important; }
+  @page { size: A4; margin: 15mm; }
+  .table-standard th, .table-standard td {
+    white-space: nowrap !important;
+    padding: 8px 12px !important;
+    font-size: 12px !important;
+  }
+  span, p, td, th { word-break: keep-all !important; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   9) SCROLLBAR
+   ═══════════════════════════════════════════════════════════════════ */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: rgb(var(--border)); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--muted)); }
+
+/* ═══════════════════════════════════════════════════════════════════
+   10) TOUCH TARGETS
+   ═══════════════════════════════════════════════════════════════════ */
+button,
+a[role="button"] { min-height: 32px; }
+button:not([class*="p-"]),
+a[role="button"]:not([class*="p-"]) { padding: 6px 12px; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   10.1) CENTRAL NEUTRAL PALETTE COMPATIBILITY
+   Legacy neutral Tailwind classes resolve to the same semantic surfaces
+   in every page. Colored/status classes are deliberately not remapped.
+   ═══════════════════════════════════════════════════════════════════ */
+.bg-white { background-color: rgb(var(--panel)) !important; }
+.bg-slate-50, .bg-gray-50, .bg-neutral-50, .bg-zinc-50 {
+  background-color: rgb(var(--surface-subtle)) !important;
+}
+.bg-slate-100, .bg-gray-100, .bg-neutral-100, .bg-zinc-100 {
+  background-color: rgb(var(--surface-muted)) !important;
+}
+.bg-slate-200, .bg-gray-200, .bg-neutral-200, .bg-zinc-200 {
+  background-color: rgb(var(--panel-raised)) !important;
+}
+.border-slate-100, .border-slate-200, .border-gray-100, .border-gray-200,
+.border-neutral-100, .border-neutral-200, .border-zinc-100, .border-zinc-200 {
+  border-color: rgb(var(--border)) !important;
+}
+.border-slate-300, .border-gray-300, .border-neutral-300, .border-zinc-300 {
+  border-color: rgb(var(--border-default)) !important;
+}
+.text-slate-900, .text-slate-800, .text-gray-900, .text-gray-800,
+.text-neutral-900, .text-neutral-800, .text-zinc-900, .text-zinc-800 {
+  color: rgb(var(--text)) !important;
+}
+.text-slate-700, .text-slate-600, .text-gray-700, .text-gray-600,
+.text-neutral-700, .text-neutral-600, .text-zinc-700, .text-zinc-600 {
+  color: rgb(var(--text-secondary)) !important;
+}
+.text-slate-500, .text-slate-400, .text-gray-500, .text-gray-400,
+.text-neutral-500, .text-neutral-400, .text-zinc-500, .text-zinc-400 {
+  color: rgb(var(--text-tertiary)) !important;
+}
+.hover\\:bg-slate-50:hover, .hover\\:bg-gray-50:hover,
+.hover\\:bg-neutral-50:hover, .hover\\:bg-zinc-50:hover {
+  background-color: rgb(var(--surface-muted)) !important;
+}
+.hover\\:bg-slate-100:hover, .hover\\:bg-gray-100:hover,
+.hover\\:bg-neutral-100:hover, .hover\\:bg-zinc-100:hover {
+  background-color: rgb(var(--panel-raised)) !important;
+}
+
+/* Brand text shades are theme-adjusted for AA; background/gradient brand scales remain intact. */
+html:not(.dark) .text-brand-200,
+html:not(.dark) .text-brand-300,
+html:not(.dark) .text-brand-400 {
+  color: rgb(var(--brand-600)) !important;
+}
+.dark .text-brand-300,
+.dark .text-brand-400,
+.dark .text-brand-500,
+.dark .text-brand-600,
+.dark .text-brand-700 { color: rgb(var(--brand-200)) !important; }
+
+/* SOROUH investor dashboard: the hero remains branded, all data surfaces follow the active theme. */
+html:not(.dark) .sorouh-dashboard-hero .text-slate-400,
+html:not(.dark) .sorouh-dashboard-hero .text-slate-500 {
+  color: #94A3B8 !important;
+}
+
+html:not(.dark) .sorouh-investor-dashboard .sorouh-dashboard-card {
+  border-color: rgb(var(--border)) !important;
+}
+html:not(.dark) .sorouh-investor-dashboard .sorouh-dashboard-card .text-white {
+  color: rgb(var(--text)) !important;
+}
+html:not(.dark) .sorouh-investor-dashboard .sorouh-dashboard-card [class*="border-white/"] {
+  border-color: rgb(var(--border)) !important;
+}
+html:not(.dark) .sorouh-investor-dashboard .sorouh-dashboard-card [class*="bg-emerald-"] .text-white,
+html:not(.dark) .sorouh-investor-dashboard .sorouh-dashboard-card [class*="bg-rose-"] .text-white,
+html:not(.dark) .sorouh-investor-dashboard .sorouh-dashboard-card [class*="bg-blue-"] .text-white {
+  color: #ffffff !important;
+}
+html:not(.dark) .sorouh-notifications-page [class*="border-white/"] {
+  border-color: rgb(var(--border)) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   11) LEGACY DARK MODE OVERRIDES
+   ═══════════════════════════════════════════════════════════════════ */
+.dark .bg-white                { background-color: rgb(var(--panel)) !important; }
+.dark .bg-slate-50             { background-color: rgb(var(--surface-subtle)) !important; }
+.dark .bg-slate-100            { background-color: rgb(var(--surface-muted)) !important; }
+.dark .border-slate-200        { border-color: rgb(var(--border)) !important; }
+.dark .border-slate-100        { border-color: rgb(var(--border)) !important; }
+.dark .text-slate-900          { color: rgb(var(--text)) !important; }
+.dark .text-slate-700          { color: rgb(var(--text-secondary)) !important; }
+.dark .text-slate-600          { color: rgb(var(--text-tertiary)) !important; }
+.dark .text-slate-500          { color: rgb(var(--text-tertiary)) !important; }
+.dark .hover\:bg-slate-50:hover  { background-color: rgb(var(--surface-muted)) !important; }
+.dark .hover\:bg-slate-100:hover { background-color: rgb(var(--panel-raised)) !important; }
+.dark input, .dark textarea, .dark select {
+  background-color: rgb(var(--surface-muted)) !important;
+  border-color: rgb(var(--border)) !important;
+  color: rgb(var(--text)) !important;
+}
+.dark .bg-gradient-to-l.from-emerald-50 {
+  background: linear-gradient(to left, rgb(var(--brand-900)), rgb(var(--surface-subtle))) !important;
+}
+.dark .bg-gradient-to-b.from-slate-50.to-blue-50 {
+  background: linear-gradient(to bottom, rgb(var(--surface)), rgb(var(--panel))) !important;
+}
+
+/* Theme-prefixed legacy utilities also resolve through the central tokens. */
+.dark [class~="dark:bg-slate-50"], .dark [class~="dark:bg-gray-50"],
+.dark [class~="dark:bg-neutral-50"], .dark [class~="dark:bg-zinc-50"] {
+  background-color: rgb(var(--surface-subtle)) !important;
+}
+.dark [class~="dark:bg-slate-100"], .dark [class~="dark:bg-gray-100"],
+.dark [class~="dark:bg-neutral-100"], .dark [class~="dark:bg-zinc-100"] {
+  background-color: rgb(var(--surface-muted)) !important;
+}
+.dark [class~="dark:bg-slate-700"], .dark [class~="dark:bg-gray-700"],
+.dark [class~="dark:bg-neutral-700"], .dark [class~="dark:bg-zinc-700"] {
+  background-color: rgb(var(--panel-raised)) !important;
+}
+.dark [class~="dark:bg-slate-800"], .dark [class~="dark:bg-gray-800"],
+.dark [class~="dark:bg-neutral-800"], .dark [class~="dark:bg-zinc-800"] {
+  background-color: rgb(var(--surface-subtle)) !important;
+}
+.dark [class~="dark:bg-slate-900"], .dark [class~="dark:bg-gray-900"],
+.dark [class~="dark:bg-neutral-900"], .dark [class~="dark:bg-zinc-900"] {
+  background-color: rgb(var(--surface)) !important;
+}
+.dark [class~="dark:border-slate-600"], .dark [class~="dark:border-slate-700"],
+.dark [class~="dark:border-slate-800"], .dark [class~="dark:border-slate-900"],
+.dark [class~="dark:border-slate-950"],
+.dark [class~="dark:border-gray-700"], .dark [class~="dark:border-gray-800"],
+.dark [class~="dark:border-neutral-700"], .dark [class~="dark:border-neutral-800"],
+.dark [class~="dark:border-zinc-700"], .dark [class~="dark:border-zinc-800"] {
+  border-color: rgb(var(--border)) !important;
+}
+.dark [class~="dark:text-slate-900"], .dark [class~="dark:text-slate-800"],
+.dark [class~="dark:text-gray-900"], .dark [class~="dark:text-gray-800"],
+.dark [class~="dark:text-neutral-900"], .dark [class~="dark:text-neutral-800"],
+.dark [class~="dark:text-zinc-900"], .dark [class~="dark:text-zinc-800"] {
+  color: rgb(var(--text)) !important;
+}
+.dark [class~="dark:text-slate-700"], .dark [class~="dark:text-slate-600"],
+.dark [class~="dark:text-gray-700"], .dark [class~="dark:text-gray-600"],
+.dark [class~="dark:text-neutral-700"], .dark [class~="dark:text-neutral-600"],
+.dark [class~="dark:text-zinc-700"], .dark [class~="dark:text-zinc-600"] {
+  color: rgb(var(--text-secondary)) !important;
+}
+.dark [class~="dark:text-slate-400"], .dark [class~="dark:text-slate-500"],
+.dark [class~="dark:text-gray-400"], .dark [class~="dark:text-gray-500"],
+.dark [class~="dark:text-neutral-400"], .dark [class~="dark:text-neutral-500"],
+.dark [class~="dark:text-zinc-400"], .dark [class~="dark:text-zinc-500"] {
+  color: rgb(var(--text-tertiary)) !important;
+}
+.dark [class~="dark:text-slate-300"], .dark [class~="dark:text-gray-300"],
+.dark [class~="dark:text-neutral-300"], .dark [class~="dark:text-zinc-300"] {
+  color: rgb(var(--text-secondary)) !important;
+}
+.dark [class~="dark:hover:bg-slate-700"]:hover,
+.dark [class~="dark:hover:bg-gray-700"]:hover,
+.dark [class~="dark:hover:bg-neutral-700"]:hover,
+.dark [class~="dark:hover:bg-zinc-700"]:hover {
+  background-color: rgb(var(--panel-raised)) !important;
+}
+
+ .dark [class~="dark:border-slate-700/60"] { border-color: rgb(var(--border) / .6) !important; }
+.dark [class~="dark:border-slate-700/70"] { border-color: rgb(var(--border) / .7) !important; }
+.dark [class~="dark:border-slate-700/80"] { border-color: rgb(var(--border) / .8) !important; }
+ .dark [class~="dark:hover:bg-slate-800"]:hover {
+  background-color: rgb(var(--surface-subtle)) !important;
+}
+.dark [class~="dark:hover:bg-slate-600"]:hover,
+.dark [class~="dark:active:bg-slate-700"]:active {
+  background-color: rgb(var(--panel-raised)) !important;
+}
+.dark [class~="dark:hover:bg-slate-700/30"]:hover {
+  background-color: rgb(var(--panel-raised) / .3) !important;
+}
+.dark [class~="dark:hover:bg-slate-700/50"]:hover {
+  background-color: rgb(var(--panel-raised) / .5) !important;
+}
+.dark [class~="dark:divide-slate-700"] > :not([hidden]) ~ :not([hidden]),
+.dark [class~="dark:divide-slate-800"] > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgb(var(--border)) !important;
+}
+.dark [class~="dark:placeholder:text-slate-400"]::placeholder,
+.dark [class~="dark:placeholder:text-slate-500"]::placeholder {
+  color: rgb(var(--text-tertiary)) !important;
+}
+
+/* Preserve intended translucency while sourcing the underlying surface centrally. */
+html:not(.dark) [class~="bg-slate-50/70"] { background-color: rgb(var(--surface-subtle) / .7) !important; }
+html:not(.dark) [class~="bg-slate-50/60"] { background-color: rgb(var(--surface-subtle) / .6) !important; }
+html:not(.dark) [class~="bg-slate-50/50"] { background-color: rgb(var(--surface-subtle) / .5) !important; }
+.dark [class~="dark:bg-slate-800/50"] { background-color: rgb(var(--surface-subtle) / .5) !important; }
+.dark [class~="dark:bg-slate-800/75"] { background-color: rgb(var(--surface-subtle) / .75) !important; }
+.dark [class~="dark:bg-slate-800/80"] { background-color: rgb(var(--surface-subtle) / .8) !important; }
+.dark [class~="dark:bg-slate-800/90"] { background-color: rgb(var(--surface-subtle) / .9) !important; }
+.dark [class~="dark:bg-slate-900/50"] { background-color: rgb(var(--surface) / .5) !important; }
+.dark [class~="dark:bg-slate-900/80"] { background-color: rgb(var(--surface) / .8) !important; }
+.dark [class~="dark:bg-slate-900/90"] { background-color: rgb(var(--surface) / .9) !important; }
+.dark [class~="dark:bg-slate-900/95"] { background-color: rgb(var(--surface) / .95) !important; }
+.dark [class~="dark:bg-slate-700/70"] { background-color: rgb(var(--panel-raised) / .7) !important; }
+.dark [class~="dark:bg-slate-700/85"] { background-color: rgb(var(--panel-raised) / .85) !important; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   11.1) EXTENDED LEGACY SURFACE/TEXT COMPATIBILITY
+   ═══════════════════════════════════════════════════════════════════ */
+.dark .bg-gray-50, .dark .bg-neutral-50, .dark .bg-zinc-50   { background-color: rgb(var(--surface-subtle)) !important; }
+.dark .bg-gray-100, .dark .bg-neutral-100, .dark .bg-zinc-100 { background-color: rgb(var(--surface-muted)) !important; }
+.dark .bg-gray-200, .dark .bg-neutral-200, .dark .bg-zinc-200 { background-color: rgb(var(--panel-raised)) !important; }
+
+.dark .border-gray-100, .dark .border-gray-200,
+.dark .border-neutral-100, .dark .border-neutral-200,
+.dark .border-zinc-100, .dark .border-zinc-200 { border-color: rgb(var(--border)) !important; }
+
+.dark .text-slate-800, .dark .text-gray-900, .dark .text-gray-800,
+.dark .text-neutral-900, .dark .text-neutral-800,
+.dark .text-zinc-900, .dark .text-zinc-800 { color: rgb(var(--text)) !important; }
+.dark .text-slate-400, .dark .text-gray-600, .dark .text-gray-500, .dark .text-gray-400,
+.dark .text-neutral-600, .dark .text-neutral-500, .dark .text-neutral-400,
+.dark .text-zinc-600, .dark .text-zinc-500, .dark .text-zinc-400 { color: rgb(var(--text-tertiary)) !important; }
+
+.dark .placeholder\:text-slate-400::placeholder,
+.dark .placeholder\:text-gray-400::placeholder { color: rgb(var(--text-tertiary)) !important; }
+.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]),
+.dark .divide-gray-200 > :not([hidden]) ~ :not([hidden]) { border-color: rgb(var(--border)) !important; }
+.dark .hover\:bg-gray-50:hover, .dark .hover\:bg-neutral-50:hover,
+.dark .hover\:bg-zinc-50:hover { background-color: rgb(var(--surface-muted)) !important; }
+.dark .hover\:bg-gray-100:hover, .dark .hover\:bg-neutral-100:hover,
+.dark .hover\:bg-zinc-100:hover { background-color: rgb(var(--panel-raised)) !important; }
+.dark .focus\:border-slate-300:focus,
+.dark .focus\:border-gray-300:focus { border-color: rgb(var(--brand-400)) !important; }
+.dark input::placeholder, .dark textarea::placeholder { color: rgb(var(--text-tertiary)); opacity: 1; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   12) CONTACT FLOAT
+   ═══════════════════════════════════════════════════════════════════ */
+.contact-float {
+  position: fixed;
+  bottom: 100px;
+  inset-inline-end: 24px;
+  z-index: 50;
+  box-shadow: 0 10px 25px rgba(0,0,0,.15);
+}
+@media (max-width: 768px) {
+  .contact-float { bottom: 16px; right: 16px; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   13) BOTTOM NAVIGATION
+   ═══════════════════════════════════════════════════════════════════ */
+nav.fixed.bottom-0 a > span { font-size: 0.6875rem !important; }
+html[data-text-size="small"] nav.fixed.bottom-0 a > span { font-size: 0.5rem !important; }
+html[data-text-size="small"] nav.fixed.bottom-0 svg { width: 1rem !important; height: 1rem !important; }
+html[data-text-size="large"] nav.fixed.bottom-0 a > span { font-size: 0.875rem !important; }
+html[data-text-size="large"] nav.fixed.bottom-0 svg { width: 1.625rem !important; height: 1.625rem !important; }
+html[data-text-size="large"] nav.fixed.bottom-0 > div { height: 5rem !important; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   14) LOGIN INVITATION BANNER
+   ═══════════════════════════════════════════════════════════════════ */
+.auth-card .auth-invitation.invite-banner {
+  width: calc(100% - 14px);
+  aspect-ratio: 706 / 206;
+  box-sizing: border-box;
+  margin: 7px 7px 0;
+  border-radius: 22px;
+  position: relative;
+  overflow: hidden;
+  background-color: rgb(var(--brand-50));
+  background-image:
+    radial-gradient(ellipse at 68% 20%, rgba(255,255,255,.58), transparent 45%),
+    linear-gradient(180deg, transparent 70%, rgba(0,48,42,.08)),
+    url("/invite-banner-original.webp");
+  background-position: center, center, center;
+  background-size: 100% 100%, 100% 100%, contain;
+  background-repeat: no-repeat;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.45);
+}
+.auth-card .invite-banner .gift {
+  display: block; position: absolute; z-index: 4;
+  left: 2%; bottom: 0; width: 139px; height: 128px;
+  filter: drop-shadow(0 9px 8px rgba(0,25,20,.24));
+}
+.auth-card .invite-banner .gift svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.auth-card .invite-banner .invite-copy {
+  display: block; position: absolute; z-index: 3;
+  right: 20%; top: 50%; transform: translateY(-50%);
+  text-align: center; min-width: 52%;
+}
+.auth-card .invite-banner .eyebrow  { font-size: 15px; line-height: 1.5; font-weight: 800; color: rgb(var(--brand-600)); }
+.auth-card .invite-banner .headline { font-size: 23px; line-height: 1.55; font-weight: 900; color: rgb(var(--text)); }
+.auth-card .invite-banner .user-bubble {
+  display: grid; position: absolute; z-index: 3;
+  right: 3%; top: 50%; transform: translateY(-50%);
+  width: 65px; height: 65px; border-radius: 50%;
+  place-items: center; background: rgb(var(--brand-50) / .88);
+}
+.auth-card .invite-banner .user-bubble svg { width: 39px; height: 39px; fill: rgb(var(--brand-500)); }
+@media (max-width: 360px) {
+  .auth-card .invite-banner .gift { left: -5px; width: 125px; height: 116px; }
+  .auth-card .invite-banner .headline { font-size: 20px; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   15) SOROUH INVESTOR PORTAL — نظام موحّد (يستمد كل القيم من tokens)
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── 15.1 Portal tokens (derive from global tokens) ─────────────── */
+.sorouh-portal {
+  --sorouh-bg:          rgb(var(--surface));
+  --sorouh-bg-deep:     rgb(var(--surface));
+  --sorouh-panel:       rgb(var(--panel));
+  --sorouh-panel-soft:  rgb(var(--surface-subtle));
+  --sorouh-panel-raised:rgb(var(--panel-raised));
+  --sorouh-border:      rgb(var(--border));
+  --sorouh-muted:       rgb(var(--text-tertiary));
+  --sorouh-text:        rgb(var(--text));
+  --sorouh-green:       rgb(var(--brand-500));
+  --sorouh-green-bright:rgb(var(--brand-400));
+  --sorouh-gold:        #F0B90B;
+  color: var(--sorouh-text);
+  background: var(--sorouh-bg);
+  min-height: 100vh;
+}
+
+/* ── 15.3 Brand ──────────────────────────────────────────────────── */
+.sorouh-brand { display: inline-flex; align-items: center; gap: 9px; min-width: max-content; color: rgb(var(--brand-400)); line-height: 1; direction: rtl; }
+.sorouh-brand-mark { width: 39px; height: 39px; flex: 0 0 auto; color: rgb(var(--brand-400)); }
+.sorouh-brand-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.sorouh-brand-copy strong { color: rgb(var(--text)); font-size: 19px; font-weight: 900; letter-spacing: -.045em; }
+.sorouh-brand-copy small  { color: rgb(var(--text-tertiary)); font-size: 9px; font-weight: 700; letter-spacing: .19em; direction: ltr; }
+
+html:not(.dark) .sorouh-portal .sorouh-brand { color: rgb(var(--brand-600)); }
+html:not(.dark) .sorouh-portal .sorouh-brand-mark { color: rgb(var(--brand-500)); }
+
+/* ── 15.4 Header ─────────────────────────────────────────────────── */
+.sorouh-portal-header {
+  min-height: 76px;
+  background: rgb(var(--panel)) !important;
+  border-color: rgb(var(--border)) !important;
+  box-shadow: 0 2px 10px rgb(var(--text) / .04);
+}
+.sorouh-portal-header button,
+.sorouh-portal-header a { color: rgb(var(--text)) !important; }
+.sorouh-portal-header button:hover { background: rgb(var(--surface-muted)) !important; }
+.sorouh-menu-trigger { border: 1px solid rgb(var(--border)); }
+html.dark .sorouh-portal .sorouh-portal-header {
+  box-shadow: 0 8px 24px rgba(0,0,0,.18);
+}
+
+/* ── 15.5 Sidebar ────────────────────────────────────────────────── */
+.sorouh-sidebar {
+  background: rgb(var(--panel)) !important;
+  border-inline-end: 1px solid rgb(var(--border)) !important;
+  box-shadow: 4px 0 18px rgb(var(--text) / .025);
+}
+.sorouh-sidebar-brand { display: flex; align-items: center; min-height: 67px; border-bottom: 1px solid rgb(var(--border)); }
+.sorouh-sidebar > a[href="/portal/profile"] {
+  margin: 15px 14px 0 !important;
+  border: 1px solid rgb(var(--brand-500) / .3) !important;
+  border-radius: 20px !important;
+  background: rgb(var(--brand-500) / .08) !important;
+  box-shadow: 0 4px 14px rgb(var(--brand-500) / .12);
+}
+.sorouh-sidebar nav > a {
+  min-height: 49px;
+  margin-block: 4px;
+  border: 1px solid transparent;
+  border-radius: 14px !important;
+  color: rgb(var(--text-secondary)) !important;
+  font-size: 14px !important;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.sorouh-sidebar nav > a:hover { background: rgb(var(--surface-muted)) !important; color: rgb(var(--text)) !important; }
+.sorouh-sidebar nav > a.bg-emerald-500,
+.sorouh-sidebar nav > a[class*="bg-emerald-500"] {
+  background: rgb(var(--brand-500) / .12) !important;
+  border-color: rgb(var(--brand-500) / .35) !important;
+  color: rgb(var(--brand-700)) !important;
+  box-shadow: inset 3px 0 0 rgb(var(--brand-500));
+}
+html.dark .sorouh-portal .sorouh-sidebar nav > a.bg-emerald-500,
+html.dark .sorouh-portal .sorouh-sidebar nav > a[class*="bg-emerald-500"] {
+  background: linear-gradient(100deg, rgb(var(--brand-600)), rgb(var(--brand-700))) !important;
+  border-color: rgb(var(--brand-400) / .5) !important;
+  color: #fff !important;
+  box-shadow: 0 8px 22px rgb(var(--brand-500) / .19), inset 0 1px 0 rgba(255,255,255,.18);
+}
+.sorouh-sidebar > div:last-child { border-color: rgb(var(--border)) !important; }
+.sorouh-sidebar > div:last-child button { min-height: 46px; }
+
+/* ── 15.6 Main ───────────────────────────────────────────────────── */
+.sorouh-portal-main {
+  color: var(--sorouh-text);
+  background:
+    radial-gradient(ellipse at 88% 0%, rgb(var(--brand-500) / .06), transparent 35%),
+    rgb(var(--surface)) !important;
+  overflow-x: clip;
+  box-sizing: border-box;
+  min-width: 0;
+  padding-bottom: 2rem;
+}
+.sorouh-portal-main > div { max-width: 1120px; }
+.sorouh-portal-main h1,
+.sorouh-portal-main h2,
+.sorouh-portal-main h3,
+.sorouh-portal-main h4 { color: rgb(var(--text)); letter-spacing: -.025em; }
+.sorouh-portal-main p { text-wrap: pretty; }
+
+/* ── 15.7 Surfaces & text (unified via tokens) ───────────────────── */
+.sorouh-portal-main [class~="bg-white"],
+.sorouh-portal-main [class~="bg-slate-50"],
+.sorouh-portal-main [class~="bg-slate-100"],
+.sorouh-portal-main [class~="bg-gray-50"],
+.sorouh-portal-main [class~="bg-gray-100"] { background-color: var(--sorouh-panel) !important; }
+.sorouh-portal-main [class~="border-slate-100"],
+.sorouh-portal-main [class~="border-slate-200"],
+.sorouh-portal-main [class~="border-gray-100"],
+.sorouh-portal-main [class~="border-gray-200"] { border-color: var(--sorouh-border) !important; }
+.sorouh-portal-main [class~="text-slate-900"],
+.sorouh-portal-main [class~="text-slate-800"],
+.sorouh-portal-main [class~="text-slate-700"],
+.sorouh-portal-main [class~="text-gray-900"],
+.sorouh-portal-main [class~="text-gray-800"],
+.sorouh-portal-main [class~="text-gray-700"] { color: rgb(var(--text)) !important; }
+.sorouh-portal-main [class~="text-slate-600"],
+.sorouh-portal-main [class~="text-slate-500"],
+.sorouh-portal-main [class~="text-slate-400"],
+.sorouh-portal-main [class~="text-gray-600"],
+.sorouh-portal-main [class~="text-gray-500"] { color: rgb(var(--text-tertiary)) !important; }
+.sorouh-portal-main [class~="bg-slate-200"],
+.sorouh-portal-main [class~="bg-gray-200"] { background-color: rgb(var(--surface-muted)) !important; }
+.sorouh-portal-main [class~="border-slate-300"],
+.sorouh-portal-main [class~="border-gray-300"] { border-color: rgb(var(--border)) !important; }
+
+/* ── 15.8 Cards / tables ────────────────────────────────────────── */
+.sorouh-portal-main [class*="rounded-2xl"][class*="bg-white"],
+.sorouh-portal-main [class*="rounded-3xl"][class*="bg-white"],
+.sorouh-portal-main article[class*="rounded"],
+.sorouh-portal-main section[class*="rounded"] {
+  border-color: rgb(var(--border));
+  box-shadow: 0 2px 12px rgb(var(--text) / .035);
+}
+.sorouh-portal-main table { color: rgb(var(--text)); max-width: 100%; }
+.sorouh-portal-main thead,
+.sorouh-portal-main thead tr { background: rgb(var(--surface-subtle)) !important; color: rgb(var(--text-secondary)) !important; }
+.sorouh-portal-main tbody tr { border-color: rgb(var(--border)) !important; }
+.sorouh-portal-main tbody tr:hover { background: rgb(var(--surface-muted)) !important; }
+
+/* ── 15.9 Inputs ────────────────────────────────────────────────── */
+.sorouh-portal-main input:not([type="checkbox"]):not([type="radio"]),
+.sorouh-portal-main select,
+.sorouh-portal-main textarea {
+  color: rgb(var(--text)) !important;
+  background-color: rgb(var(--panel)) !important;
+  border-color: rgb(var(--border)) !important;
+  border-radius: 13px;
+}
+.sorouh-portal-main input::placeholder,
+.sorouh-portal-main textarea::placeholder { color: rgb(var(--text-tertiary)) !important; }
+.sorouh-portal-main input:focus,
+.sorouh-portal-main select:focus,
+.sorouh-portal-main textarea:focus {
+  border-color: rgb(var(--brand-500)) !important;
+  box-shadow: 0 0 0 3px rgb(var(--brand-500) / .13) !important;
+}
+
+/* ── 15.10 Primary buttons ─────────────────────────────────────── */
+.sorouh-portal-main button[class*="bg-emerald-600"],
+.sorouh-portal-main button[class*="bg-emerald-500"],
+.sorouh-portal-main a[class*="bg-emerald-600"],
+.sorouh-portal-main a[class*="bg-emerald-500"] {
+  background: rgb(var(--brand-600)) !important;
+  border-color: rgb(var(--brand-600)) !important;
+  color: #fff !important;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgb(var(--brand-500) / .18);
+}
+.sorouh-portal-main button[class*="bg-emerald-600"]:hover,
+.sorouh-portal-main button[class*="bg-emerald-500"]:hover,
+.sorouh-portal-main a[class*="bg-emerald-600"]:hover,
+.sorouh-portal-main a[class*="bg-emerald-500"]:hover {
+  background: rgb(var(--brand-700)) !important;
+}
+.sorouh-portal-main button[class*="bg-slate-900"],
+.sorouh-portal-main a[class*="bg-slate-900"] { background: rgb(var(--panel-raised)) !important; color: rgb(var(--text)) !important; }
+
+/* ── 15.11 Dialogs ──────────────────────────────────────────────── */
+.sorouh-portal-main [role="dialog"],
+.sorouh-portal-main [data-radix-dialog-content] {
+  background: rgb(var(--panel)) !important;
+  border: 1px solid rgb(var(--border)) !important;
+  color: rgb(var(--text)) !important;
+  box-shadow: 0 12px 40px rgb(var(--text) / .12) !important;
+}
+
+/* ── 15.12 Dashboard hero + action tiles ───────────────────────── */
+.sorouh-portal-main[data-portal-path="/portal/dashboard"] > div { max-width: 980px; }
+.sorouh-portal-main[data-portal-path="/portal/dashboard"] h1 { font-size: clamp(1.35rem, 3vw, 1.85rem); }
+.sorouh-portal-main[data-portal-path="/portal/dashboard"] [class*="bg-gradient-to-br"][class*="from-[#073c35]"] {
+  min-height: 315px;
+  border: 1px solid rgb(var(--brand-400) / .3) !important;
+  border-radius: 27px !important;
+  background: radial-gradient(ellipse at 20% 82%, rgb(var(--brand-400) / .23), transparent 34%),
+              linear-gradient(125deg, rgb(var(--brand-800)) 0%, rgb(var(--brand-900)) 47%, rgb(var(--surface)) 100%) !important;
+  box-shadow: 0 18px 45px rgb(var(--text) / .2);
+}
+.sorouh-portal-main[data-portal-path="/portal/dashboard"] [class*="grid-cols-4"] > a,
+.sorouh-portal-main[data-portal-path="/portal/dashboard"] [class*="grid-cols-4"] > button {
+  min-height: 112px;
+  border: 1px solid rgb(var(--border));
+  border-radius: 21px;
+  background: rgb(var(--panel-raised));
+  box-shadow: 0 4px 14px rgb(var(--text) / .06);
+}
+
+/* ── 15.13 Portfolio hero ──────────────────────────────────────── */
+.sorouh-portal-main[data-portal-path="/portal/portfolio"] [class*="rounded-[2rem]"] {
+  border-radius: 28px !important;
+  border-color: rgb(var(--brand-400) / .32) !important;
+  background: radial-gradient(ellipse at 10% 80%, rgb(var(--brand-400) / .2), transparent 32%),
+              linear-gradient(130deg, rgb(var(--brand-800)) 0%, rgb(var(--brand-900)) 48%, rgb(var(--surface)) 100%) !important;
+  box-shadow: 0 18px 42px rgb(var(--text) / .2);
+}
+.sorouh-portal-main[data-portal-path="/portal/portfolio"] [role="tablist"] {
+  background: rgb(var(--surface-muted)) !important;
+  border: 1px solid rgb(var(--border));
+  border-radius: 18px;
+}
+
+/* ── 15.14 Requests & transactions cards ──────────────────────── */
+.sorouh-portal-main[data-portal-path="/portal/requests"] article,
+.sorouh-portal-main[data-portal-path="/portal/transactions"] article {
+  background: rgb(var(--panel)) !important;
+  border: 1px solid rgb(var(--border)) !important;
+  border-radius: 21px !important;
+}
+.sorouh-portal-main[data-portal-path="/portal/requests"] [class*="rounded-full"],
+.sorouh-portal-main[data-portal-path="/portal/requests"] [role="tab"] { border-radius: 999px; }
+
+/* ── 15.15 Notifications cards ─────────────────────────────────── */
+.sorouh-portal-main[data-portal-path="/portal/notifications"] article,
+.sorouh-portal-main[data-portal-path="/portal/notifications"] [class*="notification"] {
+  background: rgb(var(--panel)) !important;
+  border: 1px solid rgb(var(--border)) !important;
+  border-radius: 21px !important;
+  box-shadow: 0 4px 14px rgb(var(--text) / .06);
+}
+
+/* ── 15.16 Profile / deposit / withdraw / others ──────────────── */
+.sorouh-portal-main[data-portal-path="/portal/profile"] [class*="rounded-xl"][class*="border"],
+.sorouh-portal-main[data-portal-path="/portal/profile"] [class*="rounded-2xl"][class*="border"] {
+  border-color: rgb(var(--border)) !important;
+}
+.sorouh-portal-main[data-portal-path="/portal/profile"] [class*="divide-y"] > * { border-color: rgb(var(--border)) !important; }
+
+.sorouh-portal-main[data-portal-path="/portal/deposit"] [class*="rounded-2xl"],
+.sorouh-portal-main[data-portal-path="/portal/withdraw"] [class*="rounded-2xl"],
+.sorouh-portal-main[data-portal-path="/portal/account-verification"] [class*="rounded-2xl"],
+.sorouh-portal-main[data-portal-path="/portal/calculator"] [class*="rounded-2xl"],
+.sorouh-portal-main[data-portal-path="/portal/documents"] [class*="rounded-2xl"] {
+  border-color: rgb(var(--border)) !important;
+}
+.sorouh-portal-main[data-portal-path="/portal/deposit"] [class*="bg-white"],
+.sorouh-portal-main[data-portal-path="/portal/withdraw"] [class*="bg-white"] { background: rgb(var(--panel)) !important; }
+
+.sorouh-portal-main[data-portal-path="/portal/messages"] [class*="bg-white"],
+.sorouh-portal-main[data-portal-path="/portal/messages"] [class*="bg-slate-50"] { background-color: rgb(var(--panel)) !important; }
+.sorouh-portal-main[data-portal-path="/portal/messages"] [class*="border-slate-"] { border-color: rgb(var(--border)) !important; }
+
+/* ── 15.17 Sorouh bottom nav ───────────────────────────────────── */
+.sorouh-bottom-nav {
+  min-height: calc(76px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+  background: rgb(var(--panel)) !important;
+  border-color: rgb(var(--border)) !important;
+  box-shadow: 0 -3px 14px rgb(var(--text) / .04) !important;
+  box-sizing: border-box;
+  isolation: isolate;
+}
+.sorouh-bottom-nav > div { height: 74px !important; min-height: 70px; }
+.sorouh-bottom-nav a {
+  position: relative;
+  width: 20% !important;
+  max-width: 92px;
+  height: 66px !important;
+  border-radius: 17px;
+  gap: 5px !important;
+  color: rgb(var(--text-tertiary)) !important;
+  transition: color .18s ease, background .18s ease;
+}
+.sorouh-bottom-nav a.text-emerald-600,
+.sorouh-bottom-nav a.dark\:text-emerald-400,
+.sorouh-bottom-nav a[class*="text-emerald"] {
+  color: rgb(var(--brand-700)) !important;
+  background: rgb(var(--brand-500) / .1) !important;
+  box-shadow: inset 0 -2px 0 rgb(var(--brand-500));
+}
+.sorouh-bottom-nav a svg { width: 23px; height: 23px; stroke-width: 2; }
+.sorouh-bottom-nav a span { font-size: 10px !important; font-weight: 700 !important; }
+
+/* ── 15.18 Semantic tints ──────────────────────────────────────── */
+.sorouh-portal-main [class~="bg-emerald-50"]  { background: rgb(var(--brand-500) / .12) !important; }
+.sorouh-portal-main [class~="bg-emerald-100"] { background: rgb(var(--brand-500) / .18) !important; }
+.sorouh-portal-main [class~="bg-blue-50"],
+.sorouh-portal-main [class~="bg-indigo-50"]   { background: rgb(var(--info) / .12) !important; }
+.sorouh-portal-main [class~="bg-blue-100"],
+.sorouh-portal-main [class~="bg-indigo-100"]  { background: rgb(var(--info) / .18) !important; }
+.sorouh-portal-main [class~="bg-amber-50"],
+.sorouh-portal-main [class~="bg-yellow-50"]   { background: rgb(var(--warning) / .12) !important; }
+.sorouh-portal-main [class~="bg-amber-100"],
+.sorouh-portal-main [class~="bg-yellow-100"]  { background: rgb(var(--warning) / .18) !important; }
+.sorouh-portal-main [class~="bg-rose-50"],
+.sorouh-portal-main [class~="bg-red-50"]      { background: rgb(var(--danger) / .12) !important; }
+.sorouh-portal-main [class~="bg-rose-100"],
+.sorouh-portal-main [class~="bg-red-100"]     { background: rgb(var(--danger) / .18) !important; }
+.sorouh-portal-main [class~="bg-purple-50"]    { background: rgba(133,71,174,.18) !important; }
+.sorouh-portal-main [class~="bg-teal-50"]      { background: rgb(var(--brand-500) / .12) !important; }
+
+/* ── 15.20 Dashboard & portfolio illustrations ────────────────── */
+.sorouh-portal-main[data-portal-path="/portal/dashboard"] [class*="from-[#073c35]"]::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 12px;
+  bottom: 8px;
+  width: min(42%, 250px);
+  height: 190px;
+  background: url("/sorouh/coins-growth.svg") left bottom / contain no-repeat;
+  opacity: .9;
+  pointer-events: none;
+  z-index: 1;
+}
+.sorouh-portfolio-hero > .relative { position: relative; z-index: 2; }
+
+/* ── 15.21 Shared responsive safeguards ──────────────────────── */
+.sorouh-portal-main > div,
+.sorouh-portal-main :where(.flex, .grid) > * { min-width: 0; }
+.sorouh-portal-main :where(p, span, label, td, th) { overflow-wrap: anywhere; }
+.sorouh-portal-main table { max-width: 100%; }
+
+.sorouh-investor-page,
+.sorouh-investor-page * { min-width: 0; }
+.sorouh-investor-page img,
+.sorouh-investor-page svg { flex-shrink: 0; }
+.sorouh-investor-page :where(p, span, h1, h2, h3, h4, label, button, a, td, th) { overflow-wrap: anywhere; }
+.sorouh-investor-page :where(input, select, textarea) { max-width: 100%; }
+.sorouh-investor-page :where(table) { display: block; max-width: 100%; overflow-x: auto; }
+
+/* ── 15.22 AI launcher positioning ─────────────────────────────── */
+.sorouh-ai-launcher {
+  bottom: calc(90px + env(safe-area-inset-bottom, 0px)) !important;
+  right: max(12px, env(safe-area-inset-right, 0px)) !important;
+  z-index: 45 !important;
+  touch-action: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   16) NOTIFICATIONS / REQUESTS / PROFILE — base (auto-themed)
+   ═══════════════════════════════════════════════════════════════════ */
+.sorouh-portal-main[data-portal-path="/portal/notifications"] .sorouh-notifications-page,
+.sorouh-portal-main[data-portal-path="/portal/requests"] .sorouh-requests-page,
+.sorouh-portal-main[data-portal-path="/portal/profile"] .sorouh-profile-page {
+  color: rgb(var(--text));
+  width: 100%;
+  min-width: 0;
+}
+.sorouh-portal-main[data-portal-path="/portal/notifications"] .sorouh-notifications-page > div:first-child,
+.sorouh-portal-main[data-portal-path="/portal/requests"] .sorouh-requests-page > div:first-child {
+  align-items: center;
+  gap: 12px;
+  padding: 4px 2px 12px;
+}
+.sorouh-portal-main[data-portal-path="/portal/notifications"] .sorouh-notifications-page h1,
+.sorouh-portal-main[data-portal-path="/portal/requests"] .sorouh-requests-page h1,
+.sorouh-portal-main[data-portal-path="/portal/profile"] .sorouh-profile-page h1 {
+  color: rgb(var(--text)) !important;
+  letter-spacing: -.025em;
+}
+.sorouh-portal-main[data-portal-path="/portal/notifications"] .sorouh-notifications-page > div:first-child p,
+.sorouh-portal-main[data-portal-path="/portal/requests"] .sorouh-requests-page > div:first-child p {
+  color: rgb(var(--text-tertiary)) !important;
+}
+
+/* ── Notifications tabs ──────────────────────────────────────── */
+.sorouh-portal-main[data-portal-path="/portal/notifications"] .sorouh-notifications-page .sorouh-notification-tabs {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  border: 1px solid rgb(var(--border));
+  border-radius: 18px;
+  padding: 6px;
+  background: rgb(var(--surface-subtle));
+  scrollbar-width: thin;
+}
+.sorouh-portal-main[data-portal-path="/portal/notifications"] .sorouh-notifications-page .sorouh-notification-tabs button {
+  flex: 0 0 auto;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  padding: 10px 14px;
+  color: rgb(var(--text-tertiary));
+}
+.sorouh-portal-main[data-portal-path="/portal/notifications"] .sorouh-notifications-page .sorouh-notification-tabs button[class*="border-b-2"] {
+  border: 1px solid rgb(var(--brand-500) / .35);
+  background: rgb(var(--brand-500) / .12);
+  color: rgb(var(--brand-700)) !important;
+  box-shadow: inset 0 -2px 0 rgb(var(--brand-500));
+}
+html.dark .sorouh-portal-main[data-portal-path="/portal/notifications"] .sorouh-notifications-page .sorouh-notification-tabs button[class*="border-b-2"] {
+  color: rgb(var(--brand-400)) !important;
+}
+.sorouh-portal-main[data-portal-path="/portal/notifications"] .sorouh-notifications-page a[href] {
+  min-width: 0;
+  border-color: rgb(var(--border)) !important;
+  border-radius: 20px !important;
+  background: rgb(var(--panel)) !important;
+  box-shadow: 0 2px 12px rgb(var(--text) / .04);
+}
+.sorouh-portal-main[data-portal-path="/portal/notifications"] .sorouh-notifications-page a[href]:hover {
+  border-color: rgb(var(--brand-500) / .5) !important;
+  background: rgb(var(--surface-subtle)) !important;
+}
+.sorouh-portal-main[data-portal-path="/portal/notifications"] .sorouh-notifications-page a[href] p { overflow-wrap: anywhere; }
+.sorouh-portal-main[data-portal-path="/portal/notifications"] .sorouh-notifications-page h2 { margin-top: 9px; color: rgb(var(--brand-600)) !important; }
+.sorouh-portal-main[data-portal-path="/portal/notifications"] .sorouh-notifications-page > div:has(> svg) { color: rgb(var(--text)) !important; }
+
+/* ── Requests page ───────────────────────────────────────────── */
+.sorouh-portal-main[data-portal-path="/portal/requests"] .sorouh-requests-page [class*="rounded-2xl"][class*="border"],
+.sorouh-portal-main[data-portal-path="/portal/requests"] .sorouh-requests-page [class*="rounded-xl"][class*="border"],
+.sorouh-portal-main[data-portal-path="/portal/requests"] .sorouh-requests-page article {
+  border-color: rgb(var(--border)) !important;
+}
+.sorouh-portal-main[data-portal-path="/portal/requests"] .sorouh-requests-page [class*="bg-white"],
+.sorouh-portal-main[data-portal-path="/portal/requests"] .sorouh-requests-page [class*="bg-slate-50"] {
+  background-color: rgb(var(--panel)) !important;
+}
+.sorouh-portal-main[data-portal-path="/portal/requests"] .sorouh-requests-page [class*="bg-gradient-to-r"] {
+  background-image: linear-gradient(110deg, rgb(var(--brand-500) / .1), rgb(var(--panel))) !important;
+}
+.sorouh-portal-main[data-portal-path="/portal/requests"] .sorouh-requests-page input,
+.sorouh-portal-main[data-portal-path="/portal/requests"] .sorouh-requests-page select,
+.sorouh-portal-main[data-portal-path="/portal/requests"] .sorouh-requests-page textarea {
+  min-width: 0; max-width: 100%;
+  border-color: rgb(var(--border)) !important; background: rgb(var(--panel)) !important; color: rgb(var(--text)) !important;
+}
+.sorouh-portal-main[data-portal-path="/portal/requests"] .sorouh-requests-page button,
+.sorouh-portal-main[data-portal-path="/portal/requests"] .sorouh-requests-page a { overflow-wrap: anywhere; }
+.sorouh-portal-main[data-portal-path="/portal/requests"] .sorouh-requests-page [class*="text-slate-900"],
+.sorouh-portal-main[data-portal-path="/portal/requests"] .sorouh-requests-page [class*="text-slate-800"],
+.sorouh-portal-main[data-portal-path="/portal/requests"] .sorouh-requests-page [class*="text-slate-700"] { color: rgb(var(--text)) !important; }
+.sorouh-portal-main[data-portal-path="/portal/requests"] .sorouh-requests-page [class*="text-slate-500"],
+.sorouh-portal-main[data-portal-path="/portal/requests"] .sorouh-requests-page [class*="text-slate-600"] { color: rgb(var(--text-tertiary)) !important; }
+.sorouh-portal-main[data-portal-path="/portal/requests"] .sorouh-requests-page .sorouh-requests-tabs {
+  gap: 6px; overflow-x: auto;
+  border: 1px solid rgb(var(--border)); border-radius: 18px;
+  padding: 6px; background: rgb(var(--surface-subtle)); scrollbar-width: thin;
+}
+.sorouh-portal-main[data-portal-path="/portal/requests"] .sorouh-requests-page .sorouh-requests-tabs button {
+  flex: 0 0 auto; border: 1px solid transparent; border-radius: 13px;
+  padding: 10px 13px; color: rgb(var(--text-tertiary));
+}
+.sorouh-portal-main[data-portal-path="/portal/requests"] .sorouh-requests-page .sorouh-requests-tabs button[class*="border-b-2"] {
+  border: 1px solid rgb(var(--brand-500) / .35);
+  background: rgb(var(--brand-500) / .12);
+  color: rgb(var(--brand-700)) !important;
+  box-shadow: inset 0 -2px 0 rgb(var(--brand-500));
+}
+html.dark .sorouh-portal-main[data-portal-path="/portal/requests"] .sorouh-requests-page .sorouh-requests-tabs button[class*="border-b-2"] {
+  color: rgb(var(--brand-400)) !important;
+}
+
+/* ── Profile page ────────────────────────────────────────────── */
+.sorouh-portal-main[data-portal-path="/portal/profile"] .sorouh-profile-page > div[class*="bg-white"] {
+  border-color: rgb(var(--border)) !important;
+  background: rgb(var(--panel)) !important;
+  box-shadow: 0 4px 14px rgb(var(--text) / .06);
+}
+.sorouh-portal-main[data-portal-path="/portal/profile"] .sorouh-profile-page [class*="bg-white"],
+.sorouh-portal-main[data-portal-path="/portal/profile"] .sorouh-profile-page [class*="bg-slate-50"] {
+  background-color: rgb(var(--panel)) !important;
+}
+.sorouh-portal-main[data-portal-path="/portal/profile"] .sorouh-profile-page [class*="border-slate-"] { border-color: rgb(var(--border)) !important; }
+.sorouh-portal-main[data-portal-path="/portal/profile"] .sorouh-profile-page [class*="text-slate-900"],
+.sorouh-portal-main[data-portal-path="/portal/profile"] .sorouh-profile-page [class*="text-slate-800"],
+.sorouh-portal-main[data-portal-path="/portal/profile"] .sorouh-profile-page [class*="text-slate-700"] { color: rgb(var(--text)) !important; }
+.sorouh-portal-main[data-portal-path="/portal/profile"] .sorouh-profile-page [class*="text-slate-500"],
+.sorouh-portal-main[data-portal-path="/portal/profile"] .sorouh-profile-page [class*="text-slate-600"] { color: rgb(var(--text-tertiary)) !important; }
+.sorouh-portal-main[data-portal-path="/portal/profile"] .sorouh-profile-page button[class*="justify-between"] { min-width: 0; gap: 12px; }
+.sorouh-portal-main[data-portal-path="/portal/profile"] .sorouh-profile-page input:not([type="checkbox"]):not([type="radio"]),
+.sorouh-portal-main[data-portal-path="/portal/profile"] .sorouh-profile-page select,
+.sorouh-portal-main[data-portal-path="/portal/profile"] .sorouh-profile-page textarea {
+  min-width: 0; max-width: 100%;
+  border-color: rgb(var(--border)) !important; background: rgb(var(--panel)) !important; color: rgb(var(--text)) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   17) RESPONSIVE
+   ═══════════════════════════════════════════════════════════════════ */
+@media (max-width: 639px) {
+  .sorouh-brand-copy small { display: none !important; }
+  .sorouh-brand-mark { width: 34px; height: 34px; }
+  .sorouh-brand-copy strong { font-size: 17px; }
+  .sorouh-brand-copy small  { font-size: 8px; }
+  .sorouh-portal-header { height: 70px !important; min-height: 70px; padding-inline: 10px !important; }
+  .sorouh-portal-header > div:last-child { gap: 2px !important; }
+  .sorouh-portal-header button { padding: 7px !important; }
+  .sorouh-portal-main {
+    padding-inline: 12px !important;
+    padding-bottom: calc(102px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .sorouh-portal-main > div { width: 100%; }
+  .sorouh-portal-main [class*="rounded-2xl"] { border-radius: 18px; }
+  .sorouh-portal-main [class*="rounded-3xl"] { border-radius: 22px; }
+  .sorouh-portal-main [class*="p-6"] { padding: 1rem; }
+  .sorouh-portal-main [class*="sm:p-8"] { padding: 1rem; }
+  .sorouh-bottom-nav > div { height: 70px !important; }
+  .sorouh-bottom-nav a { height: 62px !important; }
+  .sorouh-portal-main[data-portal-path="/portal/dashboard"] [class*="bg-gradient-to-br"][class*="from-[#073c35]"] { min-height: 278px; }
+
+  .sorouh-investor-page { padding-bottom: max(92px, calc(82px + env(safe-area-inset-bottom, 0px))) !important; }
+
+  .sorouh-portal-main[data-portal-path="/portal/notifications"] .sorouh-notifications-page > div:first-child,
+  .sorouh-portal-main[data-portal-path="/portal/requests"] .sorouh-requests-page > div:first-child { align-items: stretch; }
+  .sorouh-portal-main[data-portal-path="/portal/notifications"] .sorouh-notifications-page > div:first-child > div:last-child,
+  .sorouh-portal-main[data-portal-path="/portal/requests"] .sorouh-requests-page > div:first-child > div:last-child { flex-wrap: wrap; }
+  .sorouh-portal-main[data-portal-path="/portal/notifications"] .sorouh-notifications-page a[href] { gap: 11px; padding: 13px !important; }
+  .sorouh-portal-main[data-portal-path="/portal/notifications"] .sorouh-notifications-page a[href] time { white-space: normal; text-align: end; }
+  .sorouh-portal-main[data-portal-path="/portal/profile"] .sorouh-profile-page > div:first-of-type { border-radius: 22px; }
+
+  .sorouh-portal-main[data-portal-path="/portal/portfolio"] .sorouh-portfolio-hero {
+    padding: 16px !important;
+    border-radius: 24px !important;
+  }
+  .sorouh-portfolio-id-row { align-items: flex-start; gap: 8px 12px; }
+  .sorouh-portfolio-id-row > p { flex: 1 1 130px; }
+  .sorouh-portfolio-id-row > button { max-width: 100%; }
+  .sorouh-portfolio-balance {
+    align-items: center; justify-content: flex-end;
+    gap: 8px; margin-bottom: 16px !important;
+  }
+  .sorouh-portfolio-balance > span {
+    min-width: 0; max-width: 100%;
+    font-size: clamp(1.8rem, 8vw, 2.45rem) !important;
+    line-height: 1.12; overflow-wrap: anywhere;
+  }
+  .sorouh-portfolio-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px; padding: 12px !important;
+  }
+  .sorouh-portfolio-metrics > div { min-width: 0; padding-inline: 4px; }
+  .sorouh-portfolio-metrics > div span:last-child {
+    max-width: 100%;
+    font-size: clamp(10px, 2.8vw, 13px) !important;
+    overflow-wrap: anywhere;
+  }
+  .sorouh-portal-main[data-portal-path="/portal/portfolio"] .sorouh-portfolio-breakdown::after { content: none !important; }
+}
+
+@media (max-width: 359px) {
+  .sorouh-portfolio-metrics { padding: 9px !important; }
+  .sorouh-portfolio-metrics > div span:first-child { font-size: 9px !important; }
+  .sorouh-portfolio-metrics > div span:last-child  { font-size: 10px !important; }
+  .sorouh-portal-header { padding-inline: 8px !important; }
+  .sorouh-brand-mark { width: 30px; height: 30px; }
+  .sorouh-brand-copy strong { font-size: 15px; }
+}
+
+@media (min-width: 640px) and (max-width: 1279px) {
+  .sorouh-portal-main { padding-inline: 22px; }
+  .sorouh-portal-main > div { max-width: 920px; }
+  .sorouh-investor-page { padding-bottom: 32px; }
+}
+
+@media (min-width: 1280px) {
+  .sorouh-portal-main { min-height: calc(100vh - 76px); padding-bottom: 2rem; }
+  .sorouh-portal-main > div { max-width: 1080px; }
+  .sorouh-ai-launcher {
+    bottom: 24px !important;
+    right: 24px !important;
+    z-index: 60 !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   23) HARDCODED HEX → SEMANTIC TOKEN BRIDGE
+   (للمكوّنات القديمة فقط، البوابة الآن تستخدم tokens مباشرة)
+   ═══════════════════════════════════════════════════════════════════ */
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="bg-[#08101f]"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="bg-[#080f1e]"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="bg-[#071321]/55"] {
+  background-color: var(--sorouh-bg) !important;
+}
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="bg-[#0d1729]"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="bg-[#0d1729]/90"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="bg-[#0d1729]/95"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="bg-[#0e1a2d]"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="bg-[#0e192c]"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="bg-[#0f1c30]"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="bg-[#101e32]"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="bg-[#111b30]"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="bg-[#111f36]"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="bg-[#122139]"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="bg-[#142139]"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="bg-[#142139]/75"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="bg-[#14243b]"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="bg-[#172a43]"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="bg-[#192b45]"] {
+  background-color: var(--sorouh-panel) !important;
+}
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="bg-[#0c192b]"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="bg-[#0b1120]"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="bg-[#0a1220]"] {
+  background-color: var(--sorouh-panel-soft) !important;
+}
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="bg-[#1b2940]"] {
+  background-color: var(--sorouh-border) !important;
+}
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="bg-[#251522]"] {
+  background-color: rgb(var(--danger) / .08) !important;
+}
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="border-white/8"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="border-white/10"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="border-white/12"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="border-white/[0.09]"] {
+  border-color: var(--sorouh-border) !important;
+}
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="text-white"] { color: var(--sorouh-text) !important; }
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="text-slate-200"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="text-slate-300"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="text-slate-400"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="text-slate-500"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class~="text-slate-600"] { color: var(--sorouh-muted) !important; }
+
+/* Hero card يحتفظ بمظهره الداكن في الوضعين */
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class*="from-[#073c35]"] [class~="text-white"] { color: #FFFFFF !important; }
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class*="from-[#073c35]"] [class~="text-slate-200"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main [class*="from-[#073c35]"] [class~="text-slate-300"] { color: #CBD5E1 !important; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   FIX: التنقّل السفلي النشط → أخضر (وليس أحمر)
+   ملاحظة: لا يمس --danger؛ أزرار الحذف والأخطاء تبقى حمراء.
+   ═══════════════════════════════════════════════════════════════════ */
+.sorouh-bottom-nav a[class*="bg-red-50"],
+.sorouh-bottom-nav a[class*="bg-rose-50"],
+.sorouh-bottom-nav a[class*="bg-danger"] {
+  background: rgb(var(--brand-500) / .12) !important;
+  box-shadow: inset 0 -2px 0 rgb(var(--brand-500)) !important;
+}
+.sorouh-bottom-nav a[class*="text-red-"],
+.sorouh-bottom-nav a[class*="text-rose-"],
+.sorouh-bottom-nav a[class*="text-danger"],
+.sorouh-bottom-nav a[class*="border-red-"],
+.sorouh-bottom-nav a[class*="border-rose-"] {
+  color: rgb(var(--brand-700)) !important;
+  border-color: rgb(var(--brand-500) / .35) !important;
+}
+html.dark .sorouh-bottom-nav a[class*="text-red-"],
+html.dark .sorouh-bottom-nav a[class*="text-rose-"],
+html.dark .sorouh-bottom-nav a[class*="text-danger"] {
+  color: rgb(var(--brand-400)) !important;
+}
+/* ═══════════════════════════════════════════════════════════════════
+   24) VISUAL CONTRAST FIXES — LIGHT MODE HERO / COVER / TILES
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* A) إبقاء تدرّج بطاقات الهيرو داكناً في النهاري (بدون الانتهاء بـ --surface الفاتح) */
+html:not(.dark) .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/dashboard"] [class*="bg-gradient-to-br"][class*="from-[#073c35]"] {
+  background: radial-gradient(ellipse at 20% 82%, rgb(var(--brand-400) / .23), transparent 34%),
+              linear-gradient(125deg, rgb(var(--brand-800)) 0%, rgb(var(--brand-900)) 47%, rgb(var(--brand-950)) 100%) !important;
+}
+html:not(.dark) .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/portfolio"] [class*="rounded-[2rem]"] {
+  background: radial-gradient(ellipse at 10% 80%, rgb(var(--brand-400) / .2), transparent 32%),
+              linear-gradient(130deg, rgb(var(--brand-800)) 0%, rgb(var(--brand-900)) 48%, rgb(var(--brand-950)) 100%) !important;
+}
+
+/* B) استعادة النصوص الفاتحة والبراند/الإيمرالد داخل بطاقات الهيرو في النهاري */
+html:not(.dark) .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/dashboard"] [class*="from-[#073c35]"] [class~="text-white"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/portfolio"] [class*="rounded-[2rem]"] [class~="text-white"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/dashboard"] [class*="from-[#073c35]"] [class*="text-white/"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/portfolio"] [class*="rounded-[2rem]"] [class*="text-white/"] {
+  color: #FFFFFF !important;
+}
+html:not(.dark) .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/dashboard"] [class*="from-[#073c35]"] [class*="text-brand-"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/dashboard"] [class*="from-[#073c35]"] [class*="text-emerald-"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/portfolio"] [class*="rounded-[2rem]"] [class*="text-brand-"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/portfolio"] [class*="rounded-[2rem]"] [class*="text-emerald-"] {
+  color: rgb(var(--brand-200)) !important;
+}
+html:not(.dark) .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/dashboard"] [class*="from-[#073c35]"] [class~="text-slate-200"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/dashboard"] [class*="from-[#073c35]"] [class~="text-slate-300"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/portfolio"] [class*="rounded-[2rem]"] [class~="text-slate-200"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/portfolio"] [class*="rounded-[2rem]"] [class~="text-slate-300"] {
+  color: #CBD5E1 !important;
+}
+
+/* C) شريط مقاييس المحفظة: خلفية داكنة شفافة ونصوص فاتحة في النهاري */
+html:not(.dark) .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/portfolio"] [class*="rounded-[2rem]"] [class*="bg-white/"] {
+  background-color: rgba(255,255,255,.10) !important;
+  border-color: rgba(255,255,255,.16) !important;
+}
+html:not(.dark) .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/portfolio"] [class*="rounded-[2rem]"] [class*="bg-white/"] * {
+  color: #E2E8F0 !important;
+}
+html:not(.dark) .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/portfolio"] [class*="rounded-[2rem]"] [class*="bg-white/"] [class*="text-emerald-"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/portfolio"] [class*="rounded-[2rem]"] [class*="bg-white/"] [class*="text-brand-"] {
+  color: rgb(var(--brand-200)) !important;
+}
+
+/* D) صفحة الحساب: زر «تعديل الغلاف» في النهاري */
+html:not(.dark) .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/profile"] button[class*="bg-white/"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/profile"] button[class*="text-white"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/profile"] a[class*="bg-white/"],
+html:not(.dark) .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/profile"] a[class*="text-white"] {
+  background-color: rgb(var(--surface-muted)) !important;
+  border-color: rgb(var(--border)) !important;
+  color: rgb(var(--text)) !important;
+}
+html:not(.dark) .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/profile"] button[class*="bg-white/"] svg,
+html:not(.dark) .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/profile"] button[class*="text-white"] svg {
+  color: rgb(var(--text-secondary)) !important;
+}
+
+/* E) بطاقات إجراءات الرئيسية في النهاري: ضمان ظهور الأيقونة والنص (بطاقة «إيداع») */
+html:not(.dark) .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/dashboard"] [class*="grid-cols-4"] > a,
+html:not(.dark) .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/dashboard"] [class*="grid-cols-4"] > button {
+  color: rgb(var(--text)) !important;
+}
+html:not(.dark) .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/dashboard"] [class*="grid-cols-4"] > a svg,
+html:not(.dark) .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/dashboard"] [class*="grid-cols-4"] > button svg {
+  color: rgb(var(--brand-600)) !important;
+}
+/* 25) LIGHT MODE STRONG BORDERS + DEPOSIT TILE */
+html:not(.dark){--border:15 23 42;--border-default:15 23 42;--border-strong:0 0 0}
+html:not(.dark) .sorouh-portal-main .card,html:not(.dark) .sorouh-portal-main [class*="rounded-2xl"][class*="border"],html:not(.dark) .sorouh-portal-main [class*="rounded-3xl"][class*="border"],html:not(.dark) .sorouh-portal-main article,html:not(.dark) .sorouh-portal-main section{border-color:rgb(15 23 42)!important}
+html:not(.dark) .sorouh-portal-main[data-portal-path="/portal/dashboard"] [class*="grid-cols-4"]>a,html:not(.dark) .sorouh-portal-main[data-portal-path="/portal/dashboard"] [class*="grid-cols-4"]>button{color:rgb(var(--text))!important;background-color:rgb(var(--panel))!important;border-color:rgb(15 23 42)!important}html:not(.dark) .sorouh-portal-main[data-portal-path="/portal/dashboard"] [class*="grid-cols-4"]>a [class*="text-white"],html:not(.dark) .sorouh-portal-main[data-portal-path="/portal/dashboard"] [class*="grid-cols-4"]>button [class*="text-white"]{color:rgb(var(--text))!important;opacity:1!important}html:not(.dark) .sorouh-portal-main[data-portal-path="/portal/dashboard"] [class*="grid-cols-4"]>a svg,html:not(.dark) .sorouh-portal-main[data-portal-path="/portal/dashboard"] [class*="grid-cols-4"]>button svg{opacity:1!important;visibility:visible!important}
+
+/* 26) HERO LIGHT-MODE CONTRAST */ html:not(.dark) .sorouh-portal-main[data-portal-path="/portal/dashboard"] [class*="from-[#073c35]"] :where(p,span,div,h1,h2,h3,h4,strong,b,small,label,a,button),html:not(.dark) .sorouh-portal-main[data-portal-path="/portal/portfolio"] [class*="rounded-[2rem]"] :where(p,span,div,h1,h2,h3,h4,strong,b,small,label,a,button){color:#F1F5F9!important} html:not(.dark) .sorouh-portal-main[data-portal-path="/portal/dashboard"] [class*="from-[#073c35]"] svg,html:not(.dark) .sorouh-portal-main[data-portal-path="/portal/portfolio"] [class*="rounded-[2rem]"] svg{color:#D8EDE8!important;opacity:1!important} html:not(.dark) .sorouh-portal-main[data-portal-path="/portal/dashboard"] [class*="from-[#073c35]"] [class*="rounded-full"],html:not(.dark) .sorouh-portal-main[data-portal-path="/portal/portfolio"] [class*="rounded-[2rem]"] [class*="rounded-full"]{background-color:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.28)!important} html:not(.dark) .sorouh-portal-main[data-portal-path="/portal/dashboard"] [class*="from-[#073c35]"] [class*="border-"],html:not(.dark) .sorouh-portal-main[data-portal-path="/portal/dashboard"] [class*="from-[#073c35]"] [class*="divide-"],html:not(.dark) .sorouh-portal-main[data-portal-path="/portal/portfolio"] [class*="rounded-[2rem]"] [class*="border-"],html:not(.dark) .sorouh-portal-main[data-portal-path="/portal/portfolio"] [class*="rounded-[2rem]"] [class*="divide-"]{border-color:rgba(255,255,255,.24)!important}
+
+/* 27) MOBILE AI LAUNCHER CLEARANCE */ @media (max-width:639px){.sorouh-ai-launcher{width:46px!important;height:46px!important;right:10px!important;bottom:calc(82px + env(safe-area-inset-bottom,0px))!important;z-index:40!important}}
+/*28 SOFT BORDERS + HERO LIGHT FIX*/ html:not(.dark){--border:120 120 120;--border-default:120 120 120;--border-strong:90 90 90}
+html:not(.dark) .sorouh-portal-main[data-portal-path*="dashboard"] [class*="from-[#073c35]"]{background:radial-gradient(ellipse at 20% 82%,rgba(11,143,112,.23),transparent 34%),linear-gradient(125deg,rgb(var(--brand-800)),rgb(var(--brand-900)) 47%,rgb(var(--brand-950)))!important}
+html:not(.dark) .sorouh-portal-main[data-portal-path*="portfolio"] [class*="rounded-[2rem]"]{background:radial-gradient(ellipse at 10% 80%,rgba(11,143,112,.2),transparent 32%),linear-gradient(130deg,rgb(var(--brand-800)),rgb(var(--brand-900)) 48%,rgb(var(--brand-950)))!important}
+html:not(.dark) .sorouh-portal-main[data-portal-path*="dashboard"] [class*="from-[#073c35]"] [class*="text-"]{color:#F1F5F9!important}
+html:not(.dark) .sorouh-portal-main[data-portal-path*="dashboard"] [class*="from-[#073c35]"] [class*="text-emerald-"]{color:#A7F3D0!important}
+html:not(.dark) .sorouh-portal-main[data-portal-path*="dashboard"] [class*="from-[#073c35]"] [class*="text-brand-"]{color:#A7F3D0!important}
+html:not(.dark) .sorouh-portal-main[data-portal-path*="portfolio"] [class*="rounded-[2rem]"] [class*="text-"]{color:#F1F5F9!important}
+html:not(.dark) .sorouh-portal-main[data-portal-path*="portfolio"] [class*="rounded-[2rem]"] [class*="text-emerald-"]{color:#A7F3D0!important}
+html:not(.dark) .sorouh-portal-main[data-portal-path*="portfolio"] [class*="rounded-[2rem]"] [class*="text-brand-"]{color:#A7F3D0!important}
+html:not(.dark) .sorouh-portal-main[data-portal-path*="dashboard"] [class*="from-[#073c35]"]{color:#F1F5F9!important}
+html:not(.dark) .sorouh-portal-main[data-portal-path*="portfolio"] [class*="rounded-[2rem]"]{color:#F1F5F9!important}
+html:not(.dark) .sorouh-portal-main[data-portal-path*="dashboard"] [class*="from-[#073c35]"] svg{color:#D8EDE8!important;opacity:1!important}
+html:not(.dark) .sorouh-portal-main[data-portal-path*="portfolio"] [class*="rounded-[2rem]"] svg{color:#D8EDE8!important;opacity:1!important}
+html:not(.dark) .sorouh-portal-main[data-portal-path*="dashboard"] [class*="from-[#073c35]"] [class*="border"]{border-color:rgba(255,255,255,.22)!important}
+html:not(.dark) .sorouh-portal-main[data-portal-path*="portfolio"] [class*="rounded-[2rem]"] [class*="border"]{border-color:rgba(255,255,255,.22)!important}
+html:not(.dark) .sorouh-portal-main[data-portal-path*="profile"] button[class*="bg-white/"],html:not(.dark) .sorouh-portal-main[data-portal-path*="profile"] button[class*="text-white"],html:not(.dark) .sorouh-portal-main[data-portal-path*="profile"] a[class*="bg-white/"],html:not(.dark) .sorouh-portal-main[data-portal-path*="profile"] a[class*="text-white"]{background-color:rgb(var(--surface-muted))!important;border-color:rgb(var(--border))!important;color:rgb(var(--text))!important}
+html:not(.dark) .sorouh-portal-main[data-portal-path*="profile"] button[class*="text-white"] *,html:not(.dark) .sorouh-portal-main[data-portal-path*="profile"] a[class*="text-white"] *{color:rgb(var(--text))!important}
+html:not(.dark) .sorouh-portal-main[data-portal-path*="dashboard"] [class*="grid-cols-4"]>a,html:not(.dark) .sorouh-portal-main[data-portal-path*="dashboard"] [class*="grid-cols-4"]>button{background-color:rgb(var(--panel))!important;border-color:rgb(var(--border))!important;color:rgb(var(--text))!important}
+html:not(.dark) .sorouh-portal-main[data-portal-path*="dashboard"] [class*="grid-cols-4"]>a *,html:not(.dark) .sorouh-portal-main[data-portal-path*="dashboard"] [class*="grid-cols-4"]>button *{color:rgb(var(--text))!important;opacity:1!important}
+/* ═══════════════════════════════════════════════════════════════════
+   29) FIX: DASHBOARD HERO — from-brand-hero-from (Tailwind class)
+   القواعد أعلاه استهدفت [class*="from-[#073c35]"] وهذا لا يطابق.
+   الكود الحالي يستخدم from-brand-hero-from / via-brand-hero-via /
+   to-brand-hero-to. هذه القواعد تُصلح التباين فعلاً.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* أ) خلفية الهيرو تبقى التدرّج الغامق حتى في النهاري */
+html:not(.dark) .sorouh-portal-main[data-portal-path="/portal/dashboard"]
+  [class*="from-brand-hero-from"] {
+  background: radial-gradient(ellipse at 20% 82%, rgb(var(--brand-400) / .23), transparent 34%),
+              linear-gradient(125deg, rgb(var(--brand-800)) 0%,
+                                    rgb(var(--brand-900)) 47%,
+                                    rgb(var(--brand-950)) 100%) !important;
+  color: #F1F5F9 !important;
+}
+
+/* ب) النصوص text-brand-300 / text-brand-200 / text-emerald-* داخل الهيرو
+      ← هذا الذي يُصلح "+28.00%" و "USDT 93.33" */
+html:not(.dark) .sorouh-portal-main[data-portal-path="/portal/dashboard"]
+  [class*="from-brand-hero-from"] [class*="text-brand-"],
+html:not(.dark) .sorouh-portal-main[data-portal-path="/portal/dashboard"]
+  [class*="from-brand-hero-from"] [class*="text-emerald-"] {
+  color: rgb(var(--brand-200)) !important;   /* ← 162 212 201 = نعناعي فاتح */
+}
+
+/* ج) النصوص البيضاء تبقى بيضاء */
+html:not(.dark) .sorouh-portal-main[data-portal-path="/portal/dashboard"]
+  [class*="from-brand-hero-from"] [class*="text-white"] {
+  color: #FFFFFF !important;
+}
+
+/* د) عناوين/tooltips بلون text-slate-* تبقى فاتحة */
+html:not(.dark) .sorouh-portal-main[data-portal-path="/portal/dashboard"]
+  [class*="from-brand-hero-from"] [class~="text-slate-200"],
+html:not(.dark) .sorouh-portal-main[data-portal-path="/portal/dashboard"]
+  [class*="from-brand-hero-from"] [class~="text-slate-300"] {
+  color: #CBD5E1 !important;
+}
+
+/* هـ) الحدود الداخلية للهيرو تبقى بيضاء شفافة */
+html:not(.dark) .sorouh-portal-main[data-portal-path="/portal/dashboard"]
+  [class*="from-brand-hero-from"] [class*="border-on-brand"],
+html:not(.dark) .sorouh-portal-main[data-portal-path="/portal/dashboard"]
+  [class*="from-brand-hero-from"] [class*="border-white/"] {
+  border-color: rgba(255,255,255,.22) !important;
+}
+
+/* و) شارات bg-on-brand/10 تبقى بيضاء شفافة */
+html:not(.dark) .sorouh-portal-main[data-portal-path="/portal/dashboard"]
+  [class*="from-brand-hero-from"] [class*="bg-on-brand/"],
+html:not(.dark) .sorouh-portal-main[data-portal-path="/portal/dashboard"]
+  [class*="from-brand-hero-from"] [class*="bg-white/"] {
+  background-color: rgba(255,255,255,.10) !important;
+}
+/* ═══════════════════════════════════════════════════════════════════
+   30) PORTFOLIO METRICS BOX — REMOVE TRANSPARENT BACKGROUND
+   إزالة الخلفية الرمادية الشفافة عن صندوق:
+   (رأس المال / الأرباح المتراكمة / العائد ROI) في المحفظة
+   ليطابق الرئيسية — شفاف فوق التدرّج الأخضر الداكن.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* نهاري */
+html:not(.dark) .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/portfolio"]
+  [class*="rounded-[2rem]"] [class*="bg-white/"]:not([class*="rounded-full"]) {
+  background-color: transparent !important;
+  border-color: rgba(255,255,255,.22) !important;
+  box-shadow: none !important;
+}
+
+/* داكن — للتطابق في الوضعين */
+html.dark .sorouh-portal .sorouh-portal-main[data-portal-path="/portal/portfolio"]
+  [class*="rounded-[2rem]"] [class*="bg-white/"]:not([class*="rounded-full"]) {
+  background-color: transparent !important;
+  border-color: rgba(255,255,255,.16) !important;
+  box-shadow: none !important;
+}
+.sorouh-portal-main[data-portal-path="/portal/notifications"] .sorouh-notifications-page .sorouh-notification-tabs button[class*="text-white"] {
+  color: #ffffff !important;
+}

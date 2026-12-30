@@ -1,0 +1,1194 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  ArrowRight,
+  ArrowLeft,
+  Check,
+  X,
+  CheckCircle2,
+  AlertTriangle,
+  Send,
+  Loader2,
+  Landmark,
+  Copy,
+  CheckCheck,
+  FileCheck2,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  formatSAR,
+  formatRelative,
+  requestTypeLabel,
+  requestStatusLabel,
+} from "@/lib/demo-data";
+import { cn } from "@/lib/utils";
+import { usePreferences } from "@/lib/preferences-context";
+
+const dict = {
+  ar: {
+    rejectMissing: "بيانات ناقصة — يرجى استكمال معلومات الحوالة",
+    rejectInvalidAmount: "المبلغ غير مطابق — تحقق من المبلغ المحول",
+    rejectDuplicate: "حوالة مكررة — تأكد من عدم وجود حوالة سابقة",
+    rejectSuspicious: "اشتباه في المصدر — يرجى التواصل معنا",
+    rejectKycPending: "التوثيق (KYC) غير مكتمل — يرجى إكمال التوثيق أولاً",
+    rejectOther: "أخرى — يرجى تحديد السبب",
+
+    loadError: "تعذر تحميل رابط الإيصال.",
+    receiptLoadError: "تعذر تحميل الإيصال.",
+    receiptUrlMissing: "تعذر تحميل رابط الإيصال.",
+
+    connErrorPrefix: "حدث خطأ في الاتصال: ",
+    connErrorUnknown: "غير معروف",
+    errorPrefix: "خطأ",
+
+    notFound: "الطلب غير موجود.",
+    backToApprovals: "← العودة للموافقات",
+    loading: "جارٍ التحميل...",
+
+    breadcrumbApprovals: "الموافقات",
+
+    statusApproved: "تمت الموافقة",
+    statusExecuted: "تم التنفيذ",
+    statusRejected: "تم الرفض",
+    submittedAt: "قُدّم",
+
+    depositDestTitle: "بيانات وجهة الإيداع",
+    depositDestSub: "بيانات التحويل التي قدمها المستثمر للإيداع",
+    withdrawDestTitle: "بيانات وجهة السحب",
+    withdrawDestSub: "بيانات الحساب أو المحفظة المستلمة للسحب",
+    depositBadge: "إيداع",
+    withdrawBadge: "سحب",
+
+    senderBankTitle: "بيانات بنك الإرسال من المستثمر",
+    senderBankSub: "هذه بيانات البنك الذي أرسل منه المستثمر، وليست بيانات حساب الاستقبال.",
+    senderBankCountry: "دولة بنك الإرسال",
+    senderBankName: "اسم بنك الإرسال",
+    notSpecified: "غير محددة",
+    notSet: "غير محدد",
+
+    receivingDest: "وجهة الإيداع المستقبلة",
+    transferDest: "وجهة التحويل",
+    platformBadge: "منصة رقمية",
+    bankBadge: "حساب بنكي",
+    destBadge: "وجهة التحويل",
+
+    fieldCurrency: "العملة",
+    fieldSenderName: "اسم المرسل",
+    fieldBeneficiaryName: "اسم المستفيد",
+    fieldIban: "رقم IBAN",
+    fieldWallet: "عنوان المحفظة",
+    fieldNetwork: "شبكة التحويل",
+    fieldAmountRequired: "المبلغ المطلوب",
+    fieldRequestRef: "رقم الطلب المرجعي",
+    fieldTransferRef: "الرقم المرجعي للتحويل",
+    investorNote: "ملاحظة المستثمر",
+    investorNotePlaceholder: "«{text}»",
+
+    platformInstructionsTitle: "تعليمات المنصة الرقمية",
+    bankInstructionsTitle: "بيانات حساب الاستقبال البنكي",
+    instructionsSub: "بيانات التحويل التي أضافها المدير للمستثمر",
+    instructionsHelp: "هذه البيانات تظهر للمستثمر في صفحة \"طلباتي\" — يمكنه نسخها واستخدامها لإتمام التحويل.",
+    fieldPlatformName: "اسم المنصة",
+    fieldPlatformUrl: "رابط المنصة",
+    fieldPlatformWallet: "عنوان المحفظة",
+    fieldPlatformNetwork: "شبكة التحويل",
+    fieldReceiverBank: "البنك المستلم",
+    fieldReceiverHolder: "صاحب الحساب المستلم",
+    fieldReceiverAccount: "رقم حساب الاستقبال",
+    fieldReceiverIban: "IBAN",
+    fieldReceiverSwift: "SWIFT",
+    noBankInstructions: "لا توجد بيانات حساب استقبال محفوظة في تعليمات الموافقة.",
+    transferNote: "ملاحظة التحويل: ",
+
+    receiptTitle: "إيصال التحويل",
+    receiptSub: "الإيصال المرفوع من المستثمر لمراجعة الحوالة.",
+    receiptUploaded: "تم رفع الإيصال",
+    receiptFileName: "اسم الملف:",
+    receiptLoading: "جارٍ تحميل معاينة الإيصال...",
+    receiptOpenNew: "فتح الإيصال في نافذة جديدة",
+    receiptRefresh: "تحديث رابط المعاينة",
+    receiptNotUploaded: "لم يرفع المستثمر إيصال التحويل حتى الآن.",
+    receiptAlt: "صورة إيصال التحويل",
+
+    financialTitle: "التحقق المالي",
+    currentBalance: "رصيد المستثمر الحالي",
+    balanceAfterWithdraw: "الرصيد بعد السحب",
+    insufficientBalance: "الرصيد لا يكفي لهذا السحب. تأكد قبل الموافقة.",
+
+    decisionTitle: "القرار",
+    investorSuspendedTitle: "المستثمر موقوف حاليًا",
+    investorSuspendedBody: "لا يمكن تنفيذ الطلب. أعد تفعيل الحساب من صفحة المستثمر أولًا.",
+    approve: "موافقة",
+    reject: "رفض",
+    rejectReasonLabel: "سبب الرفض (إلزامي)",
+    rejectOtherLabel: "اذكر السبب بالتفصيل (إلزامي)",
+    rejectNoteLabel: "ملاحظة إضافية (اختياري)",
+    rejectOtherPlaceholder: "اكتب سبب الرفض...",
+    rejectNotePlaceholder: "أضف تفاصيل إن لزم الأمر...",
+    confirmReject: "تأكيد الرفض",
+    cancel: "إلغاء",
+    approvedMessage: "✓ تمت الموافقة. بعد إتمام التحويل، اضغط [تأكيد التنفيذ].",
+    confirmExecute: "تأكيد التنفيذ",
+    bankRefLabel: "رقم المرجع البنكي (اختياري)",
+    bankRefPlaceholder: "REF-2026-...",
+    executedMessage: "تم تنفيذ هذا الطلب. لا توجد إجراءات متاحة.",
+    rejectedTitle: "تم رفض هذا الطلب",
+    rejectedReasonPrefix: "السبب: ",
+    rejectedReasonMissing: "لم يُذكر سبب",
+
+    investorCardTitle: "المستثمر",
+    investorBalance: "الرصيد",
+    viewFullProfile: "عرض الملف الكامل ←",
+
+    auditTitle: "سجل الطلب",
+    auditCreated: "أُنشئ",
+
+    approveModalTitle: "الموافقة على طلب إيداع",
+    close: "إغلاق",
+    modalInvestor: "المستثمر:",
+    modalAmount: "المبلغ:",
+    modalDestType: "نوع الوجهة:",
+    modalDest: "الوجهة:",
+    modalBankCountry: "دولة البنك:",
+    modalBankName: "بنك الإرسال:",
+    modalCurrency: "العملة:",
+    modalOriginalAmount: "المبلغ الأصلي:",
+    modalRequestRef: "رقم الطلب المرجعي:",
+    destTypePlatform: "منصة / محفظة رقمية",
+    destTypeManualBank: "إيداع بنكي يدوي",
+    destTypeBank: "حساب بنكي",
+    destTypeUnknown: "غير محدد",
+    destUnknown: "غير محدد",
+    currencyUnknown: "غير محددة",
+    countryUnknown: "غير محددة",
+    bankUnknown: "غير محدد",
+
+    platformUrlLabel: "رابط المنصة",
+    platformUrlPlaceholder: "https://www.example.com",
+    platformUrlRequired: "يرجى إدخال رابط المنصة",
+    platformUrlInvalid: "رابط المنصة غير صحيح",
+    platformUrlProtocol: "رابط المنصة يجب أن يبدأ بـ https:// أو http://",
+
+    receiverBankTitle: "بيانات حساب الاستقبال البنكي",
+    receiverBankSub: "أدخل بيانات الحساب الذي سيستقبل تحويل المستثمر. هذه البيانات مستقلة عن بنك الإرسال الذي أدخله المستثمر.",
+    receiverBankNameLabel: "اسم البنك المستلم",
+    receiverBankNamePlaceholder: "أدخل اسم البنك المستلم",
+    receiverBankNameRequired: "يرجى إدخال اسم البنك المستلم",
+    receiverHolderLabel: "اسم صاحب الحساب المستلم",
+    receiverHolderPlaceholder: "أدخل اسم صاحب الحساب",
+    receiverHolderRequired: "يرجى إدخال اسم صاحب الحساب المستلم",
+    receiverAccountLabel: "رقم حساب الاستقبال",
+    receiverAccountPlaceholder: "أدخل رقم الحساب البنكي المستلم",
+    receiverAccountRequired: "يرجى إدخال رقم حساب الاستقبال",
+    receiverIbanLabel: "رقم IBAN",
+    receiverIbanPlaceholder: "أدخل رقم IBAN إن توفر",
+    receiverSwiftLabel: "رمز SWIFT",
+    receiverSwiftPlaceholder: "SWIFT / BIC",
+    optional: "(اختياري)",
+
+    bankAccountNumberLabel: "رقم حساب إضافي (اختياري)",
+    bankAccountNumberPlaceholder: "اتركه فارغاً لاستخدام رقم IBAN المحفوظ",
+
+    destTypeUnknownError: "تعذر تحديد نوع وجهة الإيداع من بيانات الطلب",
+    destTypeUnknownErrorShort: "تعذر تحديد نوع وجهة الإيداع. تحقق من بيانات الطلب.",
+
+    transferNoteLabel: "تعليمات إضافية للمستثمر (اختياري)",
+    transferNotePlaceholder: "تعليمات إضافية للتحويل",
+
+    approveAndSend: "الموافقة وإرسال البيانات",
+
+    copyLabel: "نسخ {label}",
+  },
+  en: {
+    rejectMissing: "Incomplete data — please complete transfer details",
+    rejectInvalidAmount: "Amount mismatch — verify the transferred amount",
+    rejectDuplicate: "Duplicate transfer — confirm there is no previous one",
+    rejectSuspicious: "Suspicious source — please contact us",
+    rejectKycPending: "KYC incomplete — please finish verification first",
+    rejectOther: "Other — specify the reason",
+
+    loadError: "Could not load receipt link.",
+    receiptLoadError: "Could not load receipt.",
+    receiptUrlMissing: "Could not load receipt link.",
+
+    connErrorPrefix: "Connection error: ",
+    connErrorUnknown: "Unknown",
+    errorPrefix: "Error",
+
+    notFound: "Request not found.",
+    backToApprovals: "← Back to approvals",
+    loading: "Loading...",
+
+    breadcrumbApprovals: "Approvals",
+
+    statusApproved: "Approved",
+    statusExecuted: "Executed",
+    statusRejected: "Rejected",
+    submittedAt: "Submitted",
+
+    depositDestTitle: "Deposit destination details",
+    depositDestSub: "Transfer details submitted by the investor for deposit",
+    withdrawDestTitle: "Withdrawal destination details",
+    withdrawDestSub: "Receiving account or wallet details for the withdrawal",
+    depositBadge: "Deposit",
+    withdrawBadge: "Withdrawal",
+
+    senderBankTitle: "Sender bank details from investor",
+    senderBankSub: "These are the sender bank details entered by the investor, not the receiving account.",
+    senderBankCountry: "Sender bank country",
+    senderBankName: "Sender bank name",
+    notSpecified: "Not specified",
+    notSet: "Not set",
+
+    receivingDest: "Receiving deposit destination",
+    transferDest: "Transfer destination",
+    platformBadge: "Digital platform",
+    bankBadge: "Bank account",
+    destBadge: "Transfer destination",
+
+    fieldCurrency: "Currency",
+    fieldSenderName: "Sender name",
+    fieldBeneficiaryName: "Beneficiary name",
+    fieldIban: "IBAN number",
+    fieldWallet: "Wallet address",
+    fieldNetwork: "Transfer network",
+    fieldAmountRequired: "Amount requested",
+    fieldRequestRef: "Request reference",
+    fieldTransferRef: "Transfer reference",
+    investorNote: "Investor note",
+    investorNotePlaceholder: "“{text}”",
+
+    platformInstructionsTitle: "Digital platform instructions",
+    bankInstructionsTitle: "Receiving bank account details",
+    instructionsSub: "Transfer details added by the manager for the investor",
+    instructionsHelp: "This information appears to the investor on the \"My requests\" page — they can copy it and use it to complete the transfer.",
+    fieldPlatformName: "Platform name",
+    fieldPlatformUrl: "Platform URL",
+    fieldPlatformWallet: "Wallet address",
+    fieldPlatformNetwork: "Transfer network",
+    fieldReceiverBank: "Receiving bank",
+    fieldReceiverHolder: "Receiving account holder",
+    fieldReceiverAccount: "Receiving account number",
+    fieldReceiverIban: "IBAN",
+    fieldReceiverSwift: "SWIFT",
+    noBankInstructions: "No receiving account details are saved in the approval instructions.",
+    transferNote: "Transfer note: ",
+
+    receiptTitle: "Transfer receipt",
+    receiptSub: "The receipt uploaded by the investor for transfer review.",
+    receiptUploaded: "Receipt uploaded",
+    receiptFileName: "File name:",
+    receiptLoading: "Loading receipt preview...",
+    receiptOpenNew: "Open receipt in new tab",
+    receiptRefresh: "Refresh preview link",
+    receiptNotUploaded: "The investor has not uploaded a transfer receipt yet.",
+    receiptAlt: "Transfer receipt image",
+
+    financialTitle: "Financial verification",
+    currentBalance: "Investor's current balance",
+    balanceAfterWithdraw: "Balance after withdrawal",
+    insufficientBalance: "Balance is insufficient for this withdrawal. Verify before approving.",
+
+    decisionTitle: "Decision",
+    investorSuspendedTitle: "Investor is currently suspended",
+    investorSuspendedBody: "This request cannot be executed. Reactivate the account from the investor page first.",
+    approve: "Approve",
+    reject: "Reject",
+    rejectReasonLabel: "Rejection reason (required)",
+    rejectOtherLabel: "Specify the reason in detail (required)",
+    rejectNoteLabel: "Additional note (optional)",
+    rejectOtherPlaceholder: "Write the rejection reason...",
+    rejectNotePlaceholder: "Add details if needed...",
+    confirmReject: "Confirm rejection",
+    cancel: "Cancel",
+    approvedMessage: "✓ Approved. After completing the transfer, click [Confirm execution].",
+    confirmExecute: "Confirm execution",
+    bankRefLabel: "Bank reference (optional)",
+    bankRefPlaceholder: "REF-2026-...",
+    executedMessage: "This request was executed. No actions available.",
+    rejectedTitle: "This request was rejected",
+    rejectedReasonPrefix: "Reason: ",
+    rejectedReasonMissing: "No reason given",
+
+    investorCardTitle: "Investor",
+    investorBalance: "Balance",
+    viewFullProfile: "View full profile →",
+
+    auditTitle: "Request log",
+    auditCreated: "Created",
+
+    approveModalTitle: "Approve deposit request",
+    close: "Close",
+    modalInvestor: "Investor:",
+    modalAmount: "Amount:",
+    modalDestType: "Destination type:",
+    modalDest: "Destination:",
+    modalBankCountry: "Bank country:",
+    modalBankName: "Sender bank:",
+    modalCurrency: "Currency:",
+    modalOriginalAmount: "Original amount:",
+    modalRequestRef: "Request reference:",
+    destTypePlatform: "Platform / digital wallet",
+    destTypeManualBank: "Manual bank deposit",
+    destTypeBank: "Bank account",
+    destTypeUnknown: "Unspecified",
+    destUnknown: "Unspecified",
+    currencyUnknown: "Unspecified",
+    countryUnknown: "Unspecified",
+    bankUnknown: "Unspecified",
+
+    platformUrlLabel: "Platform URL",
+    platformUrlPlaceholder: "https://www.example.com",
+    platformUrlRequired: "Please enter the platform URL",
+    platformUrlInvalid: "Invalid platform URL",
+    platformUrlProtocol: "Platform URL must start with https:// or http://",
+
+    receiverBankTitle: "Receiving bank account details",
+    receiverBankSub: "Enter the account details that will receive the investor's transfer. These are independent from the sender bank entered by the investor.",
+    receiverBankNameLabel: "Receiving bank name",
+    receiverBankNamePlaceholder: "Enter the receiving bank name",
+    receiverBankNameRequired: "Please enter the receiving bank name",
+    receiverHolderLabel: "Receiving account holder",
+    receiverHolderPlaceholder: "Enter the account holder name",
+    receiverHolderRequired: "Please enter the receiving account holder",
+    receiverAccountLabel: "Receiving account number",
+    receiverAccountPlaceholder: "Enter the receiving bank account number",
+    receiverAccountRequired: "Please enter the receiving account number",
+    receiverIbanLabel: "IBAN number",
+    receiverIbanPlaceholder: "Enter IBAN if available",
+    receiverSwiftLabel: "SWIFT code",
+    receiverSwiftPlaceholder: "SWIFT / BIC",
+    optional: "(optional)",
+
+    bankAccountNumberLabel: "Additional account number (optional)",
+    bankAccountNumberPlaceholder: "Leave empty to use the saved IBAN",
+
+    destTypeUnknownError: "Could not determine deposit destination type from request data",
+    destTypeUnknownErrorShort: "Could not determine deposit destination type. Check the request data.",
+
+    transferNoteLabel: "Additional instructions for investor (optional)",
+    transferNotePlaceholder: "Additional transfer instructions",
+
+    approveAndSend: "Approve and send details",
+
+    copyLabel: "Copy {label}",
+  },
+} as const;
+
+type Dict = (typeof dict)["ar"] | (typeof dict)["en"];
+
+const REJECT_REASON_CODES = [
+  { code: "missing_info", key: "rejectMissing" as const },
+  { code: "invalid_amount", key: "rejectInvalidAmount" as const },
+  { code: "duplicate", key: "rejectDuplicate" as const },
+  { code: "suspicious", key: "rejectSuspicious" as const },
+  { code: "kyc_pending", key: "rejectKycPending" as const },
+  { code: "other", key: "rejectOther" as const },
+];
+
+const inputCls =
+  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15 dark:border-slate-700 dark:bg-slate-800 dark:text-white";
+
+export function ApprovalDetail({ id }: { id: string }) {
+  const router = useRouter();
+  const { language } = usePreferences();
+  const isAr = language === "ar";
+  const t = dict[language];
+  const dir = isAr ? "rtl" : "ltr";
+  const dateLocale = isAr ? "ar-SA" : "en-US";
+
+  const [data, setData] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  const [rejecting, setRejecting] = useState(false);
+  const [rejectCode, setRejectCode] = useState<string>(REJECT_REASON_CODES[0].code);
+  const [rejectExtra, setRejectExtra] = useState("");
+
+  const [executing, setExecuting] = useState(false);
+  const [bankRef, setBankRef] = useState("");
+
+  const [approveOpen, setApproveOpen] = useState(false);
+  const [platformUrl, setPlatformUrl] = useState("");
+  const [bankAccountNumber, setBankAccountNumber] = useState("");
+
+  const [receiverBankName, setReceiverBankName] = useState("");
+  const [receiverAccountHolder, setReceiverAccountHolder] = useState("");
+  const [receiverAccountNumber, setReceiverAccountNumber] = useState("");
+  const [receiverIban, setReceiverIban] = useState("");
+  const [receiverSwift, setReceiverSwift] = useState("");
+
+  const [transferNote, setTransferNote] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [copiedField, setCopiedField] = useState<string | null>(null);
+  const [receiptPreviewUrl, setReceiptPreviewUrl] = useState("");
+  const [receiptLoading, setReceiptLoading] = useState(false);
+  const [receiptError, setReceiptError] = useState("");
+  const [receiptRefresh, setReceiptRefresh] = useState(0);
+
+  async function load() {
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/requests/${id}`, { cache: "no-store" });
+      const d = await res.json();
+      setData(d.error ? null : d);
+    } catch {
+      setData(null);
+    }
+    setLoading(false);
+  }
+
+  useEffect(() => { load(); }, [id]);
+
+  useEffect(() => {
+    const receipt = data?.request?.receipt;
+    if (receipt?.status !== "submitted") {
+      setReceiptPreviewUrl(""); setReceiptError(""); setReceiptLoading(false);
+      return;
+    }
+    let cancelled = false;
+    async function loadReceiptPreview() {
+      setReceiptLoading(true); setReceiptError("");
+      try {
+        const response = await fetch(`/api/requests/${encodeURIComponent(id)}/receipt`, { cache: "no-store" });
+        const result = await response.json();
+        if (!response.ok || !result?.url) throw new Error(result?.error || t.receiptUrlMissing);
+        if (!cancelled) setReceiptPreviewUrl(result.url);
+      } catch (error) {
+        if (!cancelled) {
+          setReceiptPreviewUrl("");
+          setReceiptError(error instanceof Error ? error.message : t.receiptLoadError);
+        }
+      } finally {
+        if (!cancelled) setReceiptLoading(false);
+      }
+    }
+    void loadReceiptPreview();
+    return () => { cancelled = true; };
+  }, [id, data?.request?.receipt?.status, data?.request?.receipt?.uploadedAt, receiptRefresh, t]);
+
+  async function action(kind: "approve" | "reject" | "execute", extra?: any) {
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/requests/action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        cache: "no-store",
+        body: JSON.stringify({ id, action: kind, ...extra }),
+      });
+      const text = await res.text();
+      let result: any = {};
+      try { result = text ? JSON.parse(text) : {}; } catch {}
+      if (!res.ok) {
+        alert(result.error || `${t.errorPrefix} ${res.status}`);
+        setSubmitting(false);
+        return;
+      }
+      if (kind === "execute" || kind === "reject") {
+        router.push("/app/approvals");
+      } else {
+        await load();
+        setRejecting(false); setApproveOpen(false); setSubmitting(false);
+      }
+    } catch (e: any) {
+      alert(t.connErrorPrefix + (e?.message || t.connErrorUnknown));
+      setSubmitting(false);
+    }
+  }
+
+  const requestDetails = data?.request?.details || {};
+
+  const depositWalletAddress = String(requestDetails.destinationWalletAddress || requestDetails.walletAddress || "").trim();
+  const depositIban = String(requestDetails.destinationIban || requestDetails.iban || "").trim();
+
+  const isPlatformDeposit = requestDetails.destinationType === "platform" || Boolean(depositWalletAddress);
+  const isManualBankDeposit = requestDetails.destinationType === "manual" && requestDetails.destinationCategory === "bank";
+  const isBankDeposit = !isPlatformDeposit && (requestDetails.destinationType === "bank" || isManualBankDeposit || Boolean(depositIban));
+
+  function handleApproveClick() {
+    if (!data) return;
+    if (data.request.type === "deposit") {
+      setPlatformUrl(""); setBankAccountNumber("");
+      setReceiverBankName(""); setReceiverAccountHolder(""); setReceiverAccountNumber("");
+      setReceiverIban(""); setReceiverSwift("");
+      setTransferNote("");
+      setApproveOpen(true);
+    } else {
+      action("approve");
+    }
+  }
+
+  function submitDepositApproval() {
+    if (isPlatformDeposit) {
+      if (!platformUrl.trim()) return alert(t.platformUrlRequired);
+      let parsedUrl: URL;
+      try { parsedUrl = new URL(platformUrl.trim()); } catch { return alert(t.platformUrlInvalid); }
+      if (parsedUrl.protocol !== "https:" && parsedUrl.protocol !== "http:") return alert(t.platformUrlProtocol);
+      action("approve", { platformUrl: platformUrl.trim(), transferNote: transferNote.trim() });
+      return;
+    }
+    if (!isBankDeposit) return alert(t.destTypeUnknownError);
+    if (isManualBankDeposit) {
+      if (!receiverBankName.trim()) return alert(t.receiverBankNameRequired);
+      if (!receiverAccountHolder.trim()) return alert(t.receiverHolderRequired);
+      if (!receiverAccountNumber.trim()) return alert(t.receiverAccountRequired);
+      action("approve", {
+        receiverBankName: receiverBankName.trim(),
+        receiverAccountHolder: receiverAccountHolder.trim(),
+        receiverAccountNumber: receiverAccountNumber.trim(),
+        receiverIban: receiverIban.trim(),
+        receiverSwift: receiverSwift.trim(),
+        transferNote: transferNote.trim(),
+      });
+      return;
+    }
+    action("approve", { bankAccountNumber: bankAccountNumber.trim(), transferNote: transferNote.trim() });
+  }
+
+  function submitReject() {
+    const baseReason = t[REJECT_REASON_CODES.find((r) => r.code === rejectCode)?.key || "rejectOther"];
+    const finalReason = rejectCode === "other"
+      ? rejectExtra.trim()
+      : rejectExtra.trim() ? `${baseReason} — ${rejectExtra.trim()}` : baseReason;
+    if (!finalReason.trim()) return alert(t.rejectReasonLabel);
+    action("reject", { rejectionReason: finalReason });
+  }
+
+  function copyText(text: string, field: string) {
+    navigator.clipboard.writeText(text);
+    setCopiedField(field);
+    setTimeout(() => setCopiedField(null), 1500);
+  }
+
+  if (loading) {
+    return (
+      <div className="flex h-64 items-center justify-center" dir={dir}>
+        <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-sm dark:border-slate-700 dark:bg-slate-800" dir={dir}>
+        <p className="text-slate-600 dark:text-slate-400">{t.notFound}</p>
+        <Link href="/app/approvals" className="mt-4 inline-block text-sm text-blue-600 hover:underline">
+          {t.backToApprovals}
+        </Link>
+      </div>
+    );
+  }
+
+  const { request, investor, auditTrail } = data;
+  const balanceAfter = request.type === "withdraw" && request.amount ? (investor?.balance || 0) - request.amount : investor?.balance || 0;
+  const willGoNegative = balanceAfter < 0;
+  const isDeposit = request.type === "deposit";
+  const investorSuspended = String(investor?.status || "").toLowerCase() === "suspended";
+
+  const depositInstructions = request.depositInstructions || {};
+  const instructionBankName = String(depositInstructions.bankName || depositInstructions.destinationName || "").trim();
+  const instructionAccountHolder = String(depositInstructions.destinationAccountHolder || "").trim();
+  const instructionAccountNumber = String(depositInstructions.bankAccountNumber || "").trim();
+  const instructionIban = String(depositInstructions.iban || "").trim();
+  const instructionSwift = String(depositInstructions.swiftCode || "").trim();
+  const instructionPlatformName = String(depositInstructions.destinationPlatformName || depositInstructions.platformName || requestDetails.destinationPlatformName || requestDetails.destinationName || "").trim();
+  const instructionPlatformUrl = String(depositInstructions.platformUrl || "").trim();
+  const instructionWalletAddress = String(depositInstructions.walletAddress || depositInstructions.destinationWalletAddress || requestDetails.destinationWalletAddress || requestDetails.walletAddress || "").trim();
+  const instructionNetwork = String(depositInstructions.network || requestDetails.network || "").trim();
+
+  const hasBankInstructions = Boolean(instructionBankName || instructionAccountHolder || instructionAccountNumber || instructionIban || instructionSwift);
+  const hasPlatformInstructions = Boolean(instructionPlatformName || instructionPlatformUrl || instructionWalletAddress || instructionNetwork);
+
+  const BackIcon = isAr ? ArrowRight : ArrowLeft;
+  const reqType = isAr ? requestTypeLabel[request.type as keyof typeof requestTypeLabel] : ({
+    deposit: t.depositBadge, withdraw: t.withdrawBadge, profit: "Profit",
+  } as Record<string, string>)[request.type] || request.type;
+  const reqStatus = isAr ? requestStatusLabel[request.status as keyof typeof requestStatusLabel] : ({
+    pending: "Pending", approved: t.statusApproved, executed: t.statusExecuted, rejected: t.statusRejected,
+  } as Record<string, string>)[request.status] || request.status;
+
+  return (
+    <div className="min-w-0 space-y-6" dir={dir} lang={language}>
+      <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+        <Link href="/app/approvals" className="hover:text-slate-900 dark:hover:text-white">{t.breadcrumbApprovals}</Link>
+        <BackIcon className="h-3 w-3" />
+        <span className="text-slate-900 dark:text-white">{request.id}</span>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="space-y-4 lg:col-span-2">
+          {/* Request summary */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+            <div className="flex items-center justify-between">
+              <p className="text-sm text-slate-500 dark:text-slate-400">{reqType}</p>
+              <span className={cn(
+                "rounded-full px-2 py-0.5 text-xs font-medium",
+                request.status === "pending" && "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400",
+                request.status === "approved" && "bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-400",
+                request.status === "executed" && "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400",
+                request.status === "rejected" && "bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-400"
+              )}>{reqStatus}</span>
+            </div>
+            {request.amount && (
+              <p className="mt-3 text-4xl font-extrabold tabular-nums text-slate-900 dark:text-white">{formatSAR(request.amount)}</p>
+            )}
+            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+              {t.submittedAt} {formatRelative(request.createdAt)} — {request.id}
+            </p>
+            {!request.details && request.note && (
+              <p className="mt-4 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700 dark:bg-slate-900/50 dark:text-slate-300">
+                {t.investorNotePlaceholder.replace("{text}", request.note)}
+              </p>
+            )}
+          </div>
+
+          {/* Deposit / withdrawal details */}
+          {request.details && typeof request.details === "object" && (
+            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
+              <div className={cn(
+                "border-b px-6 py-5",
+                isDeposit
+                  ? "border-blue-100 bg-gradient-to-l from-blue-50 to-white dark:border-blue-900/50 dark:from-blue-950/30"
+                  : "border-violet-100 bg-gradient-to-l from-violet-50 to-white dark:border-violet-900/50 dark:from-violet-950/30"
+              )}>
+                <div className="flex items-center gap-3">
+                  <div className={cn(
+                    "flex h-11 w-11 items-center justify-center rounded-xl",
+                    isDeposit ? "bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-400" : "bg-violet-100 text-violet-700 dark:bg-violet-950/50 dark:text-violet-400"
+                  )}>
+                    <Landmark className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-slate-900 dark:text-white">
+                      {isDeposit ? t.depositDestTitle : t.withdrawDestTitle}
+                    </h3>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                      {isDeposit ? t.depositDestSub : t.withdrawDestSub}
+                    </p>
+                  </div>
+                  <span className={cn(
+                    "ms-auto rounded-full px-3 py-1 text-xs font-semibold",
+                    isDeposit ? "bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-400" : "bg-violet-100 text-violet-700 dark:bg-violet-950/50 dark:text-violet-400"
+                  )}>
+                    {isDeposit ? t.depositBadge : t.withdrawBadge}
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid gap-3 p-5 sm:grid-cols-2">
+                {isManualBankDeposit && (
+                  <>
+                    <div className="sm:col-span-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-900/50 dark:bg-emerald-950/30">
+                      <p className="text-sm font-bold text-emerald-900 dark:text-emerald-300">{t.senderBankTitle}</p>
+                      <p className="mt-1 text-xs text-emerald-700 dark:text-emerald-400">{t.senderBankSub}</p>
+                    </div>
+                    <DetailItem label={t.senderBankCountry} value={String(request.details.senderBankCountry || t.notSpecified)} />
+                    <DetailItem label={t.senderBankName} value={String(request.details.senderBankName || t.notSet)} />
+                  </>
+                )}
+
+                {(request.details.destinationPlatformName || request.details.destinationName) && (
+                  <div className="sm:col-span-2 rounded-2xl border border-blue-200 bg-gradient-to-l from-blue-50 via-white to-indigo-50 p-5 shadow-sm dark:border-blue-900/50 dark:from-blue-950/30 dark:via-slate-800 dark:to-indigo-950/30">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                          {isDeposit ? t.receivingDest : t.transferDest}
+                        </p>
+                        <p className="mt-2 text-xl font-extrabold text-slate-900 dark:text-white">
+                          {request.details.destinationType === "platform"
+                            ? request.details.destinationPlatformName || request.details.destinationName
+                            : request.details.destinationName}
+                        </p>
+                      </div>
+                      <span className={cn(
+                        "rounded-full px-4 py-2 text-xs font-bold",
+                        request.details.destinationType === "platform"
+                          ? "border border-violet-200 bg-violet-100 text-violet-700 dark:border-violet-900/50 dark:bg-violet-950/50 dark:text-violet-400"
+                          : "border border-emerald-200 bg-emerald-100 text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/50 dark:text-emerald-400"
+                      )}>
+                        {request.details.destinationType === "platform"
+                          ? t.platformBadge
+                          : request.details.destinationType === "bank" ? t.bankBadge : t.destBadge}
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                {request.details.currency && <DetailItem label={t.fieldCurrency} value={String(request.details.currency)} />}
+                {request.details.accountHolder && <DetailItem label={isDeposit ? t.fieldSenderName : t.fieldBeneficiaryName} value={String(request.details.accountHolder)} />}
+                {(request.details.destinationIban || request.details.iban) && <DetailItem label={t.fieldIban} value={String(request.details.destinationIban || request.details.iban)} mono />}
+                {(request.details.destinationWalletAddress || request.details.walletAddress) && <DetailItem label={t.fieldWallet} value={String(request.details.destinationWalletAddress || request.details.walletAddress)} mono />}
+                {request.details.network && <DetailItem label={t.fieldNetwork} value={String(request.details.network)} />}
+                {request.details.amount && <DetailItem label={t.fieldAmountRequired} value={String(request.details.amount)} />}
+                {request.details.requestReference && <DetailItem label={t.fieldRequestRef} value={String(request.details.requestReference)} mono />}
+                {request.details.transferReference && <DetailItem label={t.fieldTransferRef} value={String(request.details.transferReference)} mono />}
+              </div>
+
+              {request.details.note && (
+                <div className="mx-5 mb-5 rounded-xl border border-slate-100 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900/50">
+                  <p className="mb-1 text-xs font-semibold text-slate-500 dark:text-slate-400">{t.investorNote}</p>
+                  <p className="whitespace-pre-wrap text-sm leading-6 text-slate-700 dark:text-slate-300">{request.details.note}</p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Manager deposit instructions */}
+          {isDeposit && request.depositInstructions && (
+            <div className="overflow-hidden rounded-2xl border border-emerald-200 bg-white shadow-sm dark:border-emerald-900/50 dark:bg-slate-800">
+              <div className="flex items-center gap-3 border-b border-emerald-100 bg-gradient-to-l from-emerald-50 to-white px-6 py-5 dark:border-emerald-900/50 dark:from-emerald-950/30">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-950/50">
+                  <Landmark className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-emerald-950 dark:text-emerald-300">
+                    {hasPlatformInstructions ? t.platformInstructionsTitle : t.bankInstructionsTitle}
+                  </h3>
+                  <p className="mt-1 text-xs text-emerald-700 dark:text-emerald-400">{t.instructionsSub}</p>
+                </div>
+              </div>
+              <p className="px-6 pt-4 text-xs leading-6 text-slate-500 dark:text-slate-400">{t.instructionsHelp}</p>
+              <div className="space-y-2 px-5 pb-5 pt-3 text-sm">
+                {hasPlatformInstructions ? (
+                  <>
+                    {instructionPlatformName && <BankRow label={t.fieldPlatformName} value={instructionPlatformName} copyKey="platform-name" copiedField={copiedField} onCopy={copyText} copyLabel={t.copyLabel} />}
+                    {instructionPlatformUrl && <BankRow label={t.fieldPlatformUrl} value={instructionPlatformUrl} copyKey="platform-url" copiedField={copiedField} onCopy={copyText} copyLabel={t.copyLabel} mono />}
+                    {instructionWalletAddress && <BankRow label={t.fieldPlatformWallet} value={instructionWalletAddress} copyKey="platform-wallet" copiedField={copiedField} onCopy={copyText} copyLabel={t.copyLabel} mono />}
+                    {instructionNetwork && <BankRow label={t.fieldPlatformNetwork} value={instructionNetwork} copyKey="platform-network" copiedField={copiedField} onCopy={copyText} copyLabel={t.copyLabel} />}
+                  </>
+                ) : (
+                  <>
+                    {instructionBankName && <BankRow label={t.fieldReceiverBank} value={instructionBankName} copyKey="bank" copiedField={copiedField} onCopy={copyText} copyLabel={t.copyLabel} />}
+                    {instructionAccountHolder && <BankRow label={t.fieldReceiverHolder} value={instructionAccountHolder} copyKey="holder" copiedField={copiedField} onCopy={copyText} copyLabel={t.copyLabel} />}
+                    {instructionAccountNumber && <BankRow label={t.fieldReceiverAccount} value={instructionAccountNumber} copyKey="account-number" copiedField={copiedField} onCopy={copyText} copyLabel={t.copyLabel} mono />}
+                    {instructionIban && <BankRow label={t.fieldReceiverIban} value={instructionIban} copyKey="iban" copiedField={copiedField} onCopy={copyText} copyLabel={t.copyLabel} mono />}
+                    {instructionSwift && <BankRow label={t.fieldReceiverSwift} value={instructionSwift} copyKey="swift" copiedField={copiedField} onCopy={copyText} copyLabel={t.copyLabel} mono />}
+                    {!hasBankInstructions && (
+                      <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-6 text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300">
+                        {t.noBankInstructions}
+                      </p>
+                    )}
+                  </>
+                )}
+                {depositInstructions.transferNote && (
+                  <div className="mt-3 rounded-lg border border-emerald-200 bg-white/70 p-3 text-xs text-emerald-800 dark:border-emerald-900/50 dark:bg-slate-900/60 dark:text-emerald-300">
+                    <span className="font-semibold">{t.transferNote}</span>
+                    {depositInstructions.transferNote}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Receipt */}
+          {request.type === "deposit" && ["approved", "executed"].includes(request.status) && (
+            <div className="mb-5 overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-bold text-slate-900 dark:text-white">{t.receiptTitle}</h3>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t.receiptSub}</p>
+                </div>
+                {request.receipt?.status === "submitted" && (
+                  <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400">
+                    {t.receiptUploaded}
+                  </span>
+                )}
+              </div>
+              {request.receipt?.status === "submitted" ? (
+                <div className="space-y-3">
+                  {request.receipt.fileName && (
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{t.receiptFileName} {request.receipt.fileName}</p>
+                  )}
+                  {receiptLoading && (
+                    <p className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      {t.receiptLoading}
+                    </p>
+                  )}
+                  {receiptError && (
+                    <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
+                      {receiptError}
+                    </p>
+                  )}
+                  {receiptPreviewUrl && (
+                    <div className="space-y-3">
+                      <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900/50">
+                        <img src={receiptPreviewUrl} alt={t.receiptAlt} className="mx-auto max-h-[520px] w-full object-contain" />
+                      </div>
+                      <a href={receiptPreviewUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-700">
+                        {t.receiptOpenNew}
+                      </a>
+                    </div>
+                  )}
+                  <button type="button" onClick={() => setReceiptRefresh((v) => v + 1)} disabled={receiptLoading} className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50">
+                    {t.receiptRefresh}
+                  </button>
+                </div>
+              ) : (
+                <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300">
+                  {t.receiptNotUploaded}
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* Financial verification */}
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+            <h3 className="mb-4 border-b border-slate-100 pb-3 font-bold text-slate-900 dark:border-slate-700 dark:text-white">{t.financialTitle}</h3>
+            <div className="mt-3 space-y-2 text-sm">
+              <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-4 py-3 dark:bg-slate-900/50">
+                <span className="text-sm text-slate-500 dark:text-slate-400">{t.currentBalance}</span>
+                <span className="font-bold tabular-nums text-slate-900 dark:text-white">{formatSAR(investor?.balance || 0)}</span>
+              </div>
+              {request.type === "withdraw" && request.amount && (
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-white px-4 py-3 dark:border-slate-700 dark:bg-slate-800">
+                  <span className="text-sm text-slate-500 dark:text-slate-400">{t.balanceAfterWithdraw}</span>
+                  <span className={cn("font-medium tabular-nums", willGoNegative ? "text-red-600 dark:text-red-400" : "text-emerald-700 dark:text-emerald-400")}>
+                    {formatSAR(balanceAfter)}
+                  </span>
+                </div>
+              )}
+            </div>
+            {willGoNegative && (
+              <p className="mt-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs leading-6 text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                {t.insufficientBalance}
+              </p>
+            )}
+          </div>
+
+          {/* Decision */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+            <h3 className="font-semibold text-slate-900 dark:text-white">{t.decisionTitle}</h3>
+
+            {investorSuspended && (
+              <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                <div>
+                  <p className="font-bold">{t.investorSuspendedTitle}</p>
+                  <p className="mt-0.5">{t.investorSuspendedBody}</p>
+                </div>
+              </div>
+            )}
+
+            {request.status === "pending" && !rejecting && (
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <Button onClick={handleApproveClick} disabled={submitting}>
+                  {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                  {t.approve}
+                </Button>
+                <Button variant="danger" onClick={() => setRejecting(true)} disabled={submitting}>
+                  <X className="h-4 w-4" /> {t.reject}
+                </Button>
+              </div>
+            )}
+
+            {rejecting && (
+              <div className="mt-4 space-y-3">
+                <div>
+                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300">{t.rejectReasonLabel}</label>
+                  <select value={rejectCode} onChange={(e) => setRejectCode(e.target.value)} className={inputCls + " mt-1"}>
+                    {REJECT_REASON_CODES.map((r) => (
+                      <option key={r.code} value={r.code}>{t[r.key]}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                    {rejectCode === "other" ? t.rejectOtherLabel : t.rejectNoteLabel}
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={rejectExtra}
+                    onChange={(e) => setRejectExtra(e.target.value)}
+                    placeholder={rejectCode === "other" ? t.rejectOtherPlaceholder : t.rejectNotePlaceholder}
+                    className={inputCls + " mt-1"}
+                  />
+                </div>
+                <div className="flex gap-2">
+                  <Button variant="danger" onClick={submitReject} disabled={submitting || (rejectCode === "other" && !rejectExtra.trim())}>
+                    {t.confirmReject}
+                  </Button>
+                  <Button variant="outline" onClick={() => { setRejecting(false); setRejectExtra(""); }} disabled={submitting}>
+                    {t.cancel}
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {request.status === "approved" && !executing && (
+              <div className="mt-4">
+                <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300">
+                  {t.approvedMessage}
+                </p>
+                <Button className="mt-3 w-full" onClick={() => setExecuting(true)} disabled={submitting || investorSuspended}>
+                  <Send className="h-4 w-4" /> {t.confirmExecute}
+                </Button>
+              </div>
+            )}
+
+            {executing && (
+              <div className="mt-4 space-y-3">
+                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">{t.bankRefLabel}</label>
+                <input
+                  value={bankRef}
+                  onChange={(e) => setBankRef(e.target.value)}
+                  placeholder={t.bankRefPlaceholder}
+                  className={inputCls}
+                />
+                <div className="flex gap-2">
+                  <Button onClick={() => action("execute", { bankRef })} disabled={submitting || investorSuspended}>
+                    {t.confirmExecute}
+                  </Button>
+                  <Button variant="outline" onClick={() => setExecuting(false)} disabled={submitting}>
+                    {t.cancel}
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {request.status === "executed" && (
+              <p className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm leading-6 text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300">
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                {t.executedMessage}
+              </p>
+            )}
+
+            {request.status === "rejected" && (
+              <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 dark:border-red-900/50 dark:bg-red-950/30">
+                <div className="flex items-start gap-3">
+                  <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-600 dark:text-red-400" />
+                  <div className="flex-1">
+                    <p className="text-sm font-semibold text-red-900 dark:text-red-300">{t.rejectedTitle}</p>
+                    <p className="mt-1 text-sm text-red-800 dark:text-red-300">
+                      <span className="font-medium">{t.rejectedReasonPrefix}</span>
+                      {request.rejectionReason || t.rejectedReasonMissing}
+                    </p>
+                    {request.decidedAt && (
+                      <p className="mt-2 text-xs text-red-600 dark:text-red-400">{formatRelative(request.decidedAt)}</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Investor + audit */}
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+            <h3 className="font-semibold text-slate-900 dark:text-white">{t.investorCardTitle}</h3>
+            <div className="mt-3 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700 dark:bg-blue-950/50 dark:text-blue-400">
+                {investor?.name?.[0] || "?"}
+              </div>
+              <div className="min-w-0">
+                <p className="truncate font-medium text-slate-900 dark:text-white">{investor?.name || "—"}</p>
+                <p className="truncate text-xs text-slate-500 dark:text-slate-400" dir="ltr">{investor?.email || "—"}</p>
+              </div>
+            </div>
+            <div className="mt-4 space-y-1 text-sm">
+              <div className="flex justify-between">
+                <span className="text-slate-500 dark:text-slate-400">{t.investorBalance}</span>
+                <span className="font-medium tabular-nums text-slate-900 dark:text-white">{formatSAR(investor?.balance || 0)}</span>
+              </div>
+            </div>
+            {investor && (
+              <Link href={`/app/investors/${investor.id}`} className="mt-3 inline-block text-xs text-blue-600 hover:underline">
+                {t.viewFullProfile}
+              </Link>
+            )}
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+            <h3 className="font-semibold text-slate-900 dark:text-white">{t.auditTitle}</h3>
+            <ol className="mt-3 space-y-3 text-xs">
+              <li className="flex gap-3">
+                <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-blue-600" />
+                <div>
+                  <p className="font-medium text-slate-900 dark:text-white">{t.auditCreated}</p>
+                  <p className="text-slate-500 dark:text-slate-400">{formatRelative(request.createdAt)}</p>
+                </div>
+              </li>
+              {(auditTrail || []).map((a: any) => (
+                <li key={a.id} className="flex gap-3">
+                  <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-emerald-600" />
+                  <div>
+                    <p className="font-medium text-slate-900 dark:text-white">{a.action}</p>
+                    <p className="text-slate-500 dark:text-slate-400">{formatRelative(a.timestamp)}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      {/* Approve deposit modal */}
+      {approveOpen && (
+        <div dir={dir} className="fixed inset-0 z-[9999] flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-4">
+          <div className="flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:rounded-2xl">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-700">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400">
+                  <FileCheck2 className="h-5 w-5" />
+                </span>
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t.approveModalTitle}</h2>
+              </div>
+              <button type="button" onClick={() => setApproveOpen(false)} className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 dark:hover:bg-slate-800 dark:hover:text-white" disabled={submitting} aria-label={t.close}>
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain p-5">
+              <div className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                {t.modalInvestor} <strong>{investor?.name}</strong> · {t.modalAmount} <strong>{formatSAR(request.amount)}</strong>
+              </div>
+
+              <div className="rounded-lg border border-slate-200 p-3 text-sm text-slate-700 dark:border-slate-700 dark:text-slate-300">
+                <p>{t.modalDestType} <strong>{isPlatformDeposit ? t.destTypePlatform : isManualBankDeposit ? t.destTypeManualBank : isBankDeposit ? t.destTypeBank : t.destTypeUnknown}</strong></p>
+                <p className="mt-1">{t.modalDest} <strong>{
+                  isPlatformDeposit ? (requestDetails.destinationPlatformName || requestDetails.destinationName || t.destUnknown)
+                    : isManualBankDeposit ? (requestDetails.senderBankName || t.destUnknown)
+                    : (requestDetails.destinationName || t.destUnknown)
+                }</strong></p>
+                {isManualBankDeposit && (
+                  <>
+                    <p className="mt-1">{t.modalBankCountry} <strong>{requestDetails.senderBankCountry || t.countryUnknown}</strong></p>
+                    <p className="mt-1">{t.modalBankName} <strong>{requestDetails.senderBankName || t.bankUnknown}</strong></p>
+                  </>
+                )}
+                <p className="mt-1">{t.modalCurrency} <strong>{requestDetails.currency || t.currencyUnknown}</strong></p>
+                {requestDetails.amount && <p className="mt-1">{t.modalOriginalAmount} <strong>{requestDetails.amount}</strong></p>}
+                {requestDetails.requestReference && <p className="mt-1">{t.modalRequestRef} <strong>{requestDetails.requestReference}</strong></p>}
+              </div>
+
+              <div className="space-y-4">
+                {isPlatformDeposit ? (
+                  <div>
+                    <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                      {t.platformUrlLabel} <span className="text-red-500">*</span>
+                    </label>
+                    <input type="url" value={platformUrl} onChange={(e) => setPlatformUrl(e.target.value)} placeholder={t.platformUrlPlaceholder} className={inputCls + " mt-1 font-mono"} disabled={submitting} dir="ltr" />
+                  </div>
+                ) : isManualBankDeposit ? (
+                  <>
+                    <div className="rounded-xl border border-blue-200 bg-blue-50 p-3 dark:border-blue-900/50 dark:bg-blue-950/30">
+                      <p className="text-sm font-bold text-blue-900 dark:text-blue-300">{t.receiverBankTitle}</p>
+                      <p className="mt-1 text-xs leading-5 text-blue-800 dark:text-blue-400">{t.receiverBankSub}</p>
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-slate-700 dark:text-slate-300">{t.receiverBankNameLabel} <span className="text-red-500">*</span></label>
+                      <input type="text" value={receiverBankName} onChange={(e) => setReceiverBankName(e.target.value)} placeholder={t.receiverBankNamePlaceholder} maxLength={150} className={inputCls + " mt-1"} disabled={submitting} />
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-slate-700 dark:text-slate-300">{t.receiverHolderLabel} <span className="text-red-500">*</span></label>
+                      <input type="text" value={receiverAccountHolder} onChange={(e) => setReceiverAccountHolder(e.target.value)} placeholder={t.receiverHolderPlaceholder} maxLength={150} className={inputCls + " mt-1"} disabled={submitting} />
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-slate-700 dark:text-slate-300">{t.receiverAccountLabel} <span className="text-red-500">*</span></label>
+                      <input type="text" value={receiverAccountNumber} onChange={(e) => setReceiverAccountNumber(e.target.value)} placeholder={t.receiverAccountPlaceholder} maxLength={120} className={inputCls + " mt-1 font-mono"} disabled={submitting} dir="ltr" />
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                        {t.receiverIbanLabel} <span className="text-xs font-normal text-slate-400">{t.optional}</span>
+                      </label>
+                      <input type="text" value={receiverIban} onChange={(e) => setReceiverIban(e.target.value)} placeholder={t.receiverIbanPlaceholder} maxLength={34} className={inputCls + " mt-1 font-mono uppercase"} disabled={submitting} dir="ltr" />
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                        {t.receiverSwiftLabel} <span className="text-xs font-normal text-slate-400">{t.optional}</span>
+                      </label>
+                      <input type="text" value={receiverSwift} onChange={(e) => setReceiverSwift(e.target.value)} placeholder={t.receiverSwiftPlaceholder} maxLength={30} className={inputCls + " mt-1 font-mono uppercase"} disabled={submitting} dir="ltr" />
+                    </div>
+                  </>
+                ) : isBankDeposit ? (
+                  <div>
+                    <label className="text-sm font-medium text-slate-700 dark:text-slate-300">{t.bankAccountNumberLabel}</label>
+                    <input type="text" value={bankAccountNumber} onChange={(e) => setBankAccountNumber(e.target.value)} placeholder={t.bankAccountNumberPlaceholder} className={inputCls + " mt-1 font-mono"} disabled={submitting} dir="ltr" />
+                  </div>
+                ) : (
+                  <p className="text-sm text-red-600 dark:text-red-400">{t.destTypeUnknownErrorShort}</p>
+                )}
+              </div>
+
+              <div>
+                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">{t.transferNoteLabel}</label>
+                <textarea rows={2} value={transferNote} onChange={(e) => setTransferNote(e.target.value)} placeholder={t.transferNotePlaceholder} className={inputCls + " mt-1"} disabled={submitting} maxLength={200} />
+                <p className="mt-1 text-xs text-slate-400">{transferNote.length}/200</p>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 justify-end gap-2 border-t border-slate-200 bg-slate-50 px-5 py-4 dark:border-slate-700 dark:bg-slate-800/50">
+              <Button variant="outline" onClick={() => setApproveOpen(false)} disabled={submitting}>{t.cancel}</Button>
+              <Button
+                onClick={submitDepositApproval}
+                disabled={
+                  submitting ||
+                  (!isPlatformDeposit && !isBankDeposit) ||
+                  (isPlatformDeposit && !platformUrl.trim()) ||
+                  (isManualBankDeposit && (!receiverBankName.trim() || !receiverAccountHolder.trim() || !receiverAccountNumber.trim()))
+                }
+              >
+                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                {t.approveAndSend}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function BankRow({
+  label,
+  value,
+  copyKey,
+  copiedField,
+  onCopy,
+  copyLabel,
+  mono,
+}: {
+  label: string;
+  value: string;
+  copyKey: string;
+  copiedField: string | null;
+  onCopy: (text: string, key: string) => void;
+  copyLabel: string;
+  mono?: boolean;
+}) {
+  const copied = copiedField === copyKey;
+  return (
+    <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-white/70 px-3 py-2 dark:border-emerald-900/50 dark:bg-slate-900/50">
+      <span className="text-xs text-emerald-800 dark:text-emerald-300">{label}</span>
+      <div className="flex min-w-0 items-center gap-2">
+        <span dir={mono ? "ltr" : undefined} className={cn("break-all text-sm font-medium text-emerald-900 dark:text-emerald-300", mono && "font-mono")}>
+          {value}
+        </span>
+        <button
+          type="button"
+          onClick={() => onCopy(value, copyKey)}
+          className="shrink-0 rounded p-1 text-emerald-700 hover:bg-emerald-100 dark:text-emerald-400 dark:hover:bg-emerald-900/40"
+          aria-label={copyLabel.replace("{label}", label)}
+          title={copyLabel.replace("{label}", label)}
+        >
+          {copied ? <CheckCheck className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function DetailItem({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-slate-600">
+      <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{label}</p>
+      <p dir={mono ? "ltr" : undefined} className={cn("mt-2 break-all text-sm font-semibold leading-6 text-slate-900 dark:text-white", mono && "text-left font-mono")}>
+        {value}
+      </p>
+    </div>
+  );
+}
