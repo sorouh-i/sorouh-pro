@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="sorouhIconGradient" x1="5" y1="4" x2="43" y2="45" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#07604B"/>
+      <stop offset="1" stop-color="#04392D"/>
+    </linearGradient>
+    <linearGradient id="sorouhIconGold" x1="13" y1="9" x2="35" y2="37" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F3D58A"/>
+      <stop offset="1" stop-color="#C49A45"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="48" height="48" rx="13" fill="url(#sorouhIconGradient)"/>
+
+  <path d="M10 37V20L24 10L38 20V37"
+        stroke="url(#sorouhIconGold)"
+        stroke-width="2.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"/>
+
+  <path d="M16 36V23H21V36M27 36V23H32V36"
+        stroke="#FFFFFF"
+        stroke-width="2.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"/>
+
+  <path d="M12 37H36"
+        stroke="#FFFFFF"
+        stroke-width="2.4"
+        stroke-linecap="round"/>
+
+  <path d="M24 10V6"
+        stroke="url(#sorouhIconGold)"
+        stroke-width="2.4"
+        stroke-linecap="round"/>
+</svg>
